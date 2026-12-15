@@ -232,6 +232,8 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
+- **The wishlist** is the directory `wishlist/`: one Markdown file per feature or change wanted in this app. When you
+  are asked to pick up a wishlist item, implement it and **delete its file in the same PR**. Do not add items unasked.
 - **The Stop hook's git warnings** ("unpushed commit(s)", or commits "Unverified" with a `github-actions[bot]` email):
   run `git fetch origin` and check again, and do nothing else. CI pushes commits of its own to a PR branch after you
   push (the README, the screenshots), so your local copy of the remote branch is out of date and Git thinks commits are local only. Never amend,
