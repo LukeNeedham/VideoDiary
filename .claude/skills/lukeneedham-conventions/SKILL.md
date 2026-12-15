@@ -45,10 +45,10 @@ below are enough.
 - A PR that changes no Android source file (only `docs/`, `.claude/`, or Markdown outside a `src/` folder) is not built, so it has no APK and no AppHub comment from CI.
 - CI's own commits (generated screenshots, icon and README) are pushed with the owner's `GENERATED_COMMIT_TOKEN` when the app has it, and are not built again.
 - Debug mode always comes from `BuildConfig.DEBUG`.
-- Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/apphub/pr/<repo name>/<number>`,
-  also in CI's AppHub comment) into the chat as soon as the PR is open, without waiting for the build, and not the
+- Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/apphub/pr/<id>/<number>`,
+  also in CI's AppHub comment; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, and the repo name also works) into the chat as soon as the PR is open, without waiting for the build, and not the
   APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
-  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<repo name>/<number>)`. Put the same line
+  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. Put the same line
   at the very top of the PR description, so the PR page is one tap from the AppHub link too.
 
 ## App icon
@@ -173,6 +173,7 @@ below are enough.
 - Every app uses it, Compose or not. Repository `https://lukeneedham.github.io/ci-workflows/maven` (group
   `com.lukeneedham` only); version in `libs.versions.toml`. Call
   `DebugKit.init(DebugKitConfig(enabled = BuildConfig.DEBUG))` first thing in `Application.onCreate`.
+  The debug page's AppHub button needs nothing from the app: the sync writes the app's AppHub id as the asset `apphub-id.txt`.
 - Use `Logger.d/i/w/e`, never `Log` or `println`, and log caught failures instead of swallowing them.
 - The debug pages are optional. An app that shows them wraps the UI in
   `ProvideDebugSettings(theme = AppTheme.current.toDebugTheme())`, inside `AppTheme` (the library uses no Material:
