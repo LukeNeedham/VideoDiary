@@ -189,5 +189,6 @@ below are enough.
   `NetworkLogInterceptor()` to its OkHttp client or Ktor OkHttp `engine { }`), and puts a `DebugButton` on a settings page (never a floating button). The library's `DebugPage` shows
   the app's package and version; an app with its own debug tools keeps its own debug page with a button to it.
   Scale animation durations with `LocalAnimationSpeed.current.scale(ms)`.
+- **Page transitions** come from the library: the `NavDisplay` of `AppNavigation` sets `transitionSpec = navForwardTransition()`, `popTransitionSpec = navBackTransition()` and `predictivePopTransitionSpec = navBackTransition()` (a slide, never a fade, never an app-specific copy).
 - "Update all consuming apps" means every app in `apps.json` of `ci-workflows`: bump `common` in each, one PR per
   app.
