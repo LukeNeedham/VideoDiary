@@ -121,6 +121,10 @@ below are enough.
   use `collectAsStateWithLifecycle()` and send events up as function calls; no logic in composables.
 - Coroutines + Flow; `viewModelScope` for screen work. UI -> domain/data layers; no Android types in the lower layer.
 - **Never `AndroidViewModel`** (banned in every app): ViewModels extend `ViewModel` and take their dependencies (never an `Application` or `Context`) as constructor parameters, provided by Koin.
+- **Always `koinViewModel<XViewModel>()`** (`org.koin.compose.viewmodel.koinViewModel`), **never the plain androidx `viewModel<XViewModel>()`**
+  (`androidx.lifecycle.viewmodel.compose.viewModel`), `ViewModelProvider`, `by viewModels()` or `hiltViewModel()`, anywhere (the navigation host and the
+  onboarding gate included, and not even as an unused import). The androidx call needs a no-arg constructor, so a ViewModel with constructor parameters
+  **crashes the app on launch**. CI fails on it (`koin-view-model`).
 - **Koin for dependency injection, in every app without exception**: `module { }` with `singleOf` / `viewModelOf` / `factoryOf`, `startKoin`
   in `Application.onCreate`, `koinViewModel()` in composables. Constructor injection; classes never call Koin.
   **All Koin modules live in one Kotlin `object` named `KoinModules`** (`<app package>.di`, `val modules: List<Module>`;
@@ -142,7 +146,7 @@ below are enough.
 - **Small classes with one job**: no God classes for engines, worlds or managers. Split by responsibility and let a thin class step the
   parts in order (`docs/app-conventions.md#naming`).
 - **CI checks these rules.** The `conventions` job of every PR fails on a Koin module that configures, a `KoinModules.kt` or `KoinQualifier.kt` with more than its
-  object, an `AndroidViewModel`, a string qualifier, or an acronym in capitals in a name (`docs/conventions-check.md`). Run it with
+  object, an `AndroidViewModel`, a plain androidx `viewModel()`, a string qualifier, or an acronym in capitals in a name (`docs/conventions-check.md`). Run it with
   `python3 scripts/check_conventions.py <app>` from `LukeNeedham/ci-workflows`.
 - **Coil 3 for image loading** (`io.coil-kt.coil3:coil-compose`, not Coil 2.x, Glide or Picasso): `AsyncImage`
   for files, URIs and URLs. Add `coil-network-okhttp` only if the app loads images over the network.
