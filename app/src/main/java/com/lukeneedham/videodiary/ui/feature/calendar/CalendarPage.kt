@@ -13,11 +13,13 @@ fun CalendarPage(
 ) {
     CalendarPageContent(
         days = viewModel.days,
+        today = viewModel.today,
         currentDayIndex = viewModel.currentDayIndex,
         allowEditPastDays = viewModel.allowEditPastDays,
         onRecordVideoClick = onRecordVideoClick,
         onDeleteVideoClick = viewModel::deleteVideo,
         goToDate = viewModel::goToDate,
+        goToToday = viewModel::goToToday,
         setCurrentDayIndex = viewModel::setCurrentDay,
         share = share,
         videoPlayerController = viewModel.videoPlayerController,

@@ -187,6 +187,7 @@ object KoinModules {
         viewModel {
             CalendarViewModel(
                 calendarRepository = get(),
+                currentDateRepository = get(),
                 videosDao = get(),
                 settingsDao = get(),
             )
@@ -249,6 +250,7 @@ object KoinModules {
         factory {
             DiaryDatePickerViewModel(
                 calendarRepository = get(),
+                currentDateRepository = get(),
                 videoResolutionRepository = get(),
                 mainDispatcher = get(KoinQualifier.Dispatcher.main)
             )

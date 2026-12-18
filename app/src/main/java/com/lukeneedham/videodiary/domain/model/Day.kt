@@ -8,7 +8,5 @@ data class Day(
     val videoFile: File?,
     val thumbnailFile: File? = null,
 ) {
-    val today = LocalDate.now()
-    val isToday = today == date
     val video = videoFile?.let { Video.PersistedFile(it) }
 }
