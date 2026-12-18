@@ -178,7 +178,8 @@ below are enough.
 
 ## Shared library (`com.lukeneedham:common`)
 - Every app uses it, Compose or not. Repository `https://lukeneedham.github.io/ci-workflows/maven` (group
-  `com.lukeneedham` only); version in `libs.versions.toml`. Call
+  `com.lukeneedham` only); the version is the `common` entry of `libs.versions.toml` and nowhere else (the dependency is
+  `libs.common`, never an inline string or `buildSrc`: CI bumps non-breaking releases there by auto-merge PRs). Call
   `DebugKit.init(DebugKitConfig(enabled = BuildConfig.DEBUG))` first thing in `Application.onCreate`.
   The debug page's AppHub button needs nothing from the app: the sync writes the app's AppHub id as the asset `apphub-id.txt`.
 - Use `Logger.d/i/w/e`, never `Log` or `println`, and log caught failures instead of swallowing them.
