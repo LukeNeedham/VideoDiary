@@ -46,10 +46,11 @@ below are enough.
 - CI's own commits (generated screenshots, icon and README) are pushed with the owner's `GENERATED_COMMIT_TOKEN` when the app has it, and are not built again.
 - Debug mode always comes from `BuildConfig.DEBUG`.
 - Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/apphub/pr/<id>/<number>`,
-  also in CI's AppHub comment; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, never the repo name) into the chat as soon as the PR is open, without waiting for the build, and not the
+  also at the top of the PR description, which CI generates; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, never the repo name) into the chat as soon as the PR is open, without waiting for the build, and not the
   APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
-  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. Put the same line
-  at the very top of the PR description, so the PR page is one tap from the AppHub link too.
+  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
+  `docs/pr-description.md`): **never write or edit the PR description by hand**, it is overwritten on every push and build. Commit
+  `PRs/<branch>/pr.json` (`session` link and `description`) instead.
 
 ## App icon
 - `app-icon.png` at the repo root is the icon for the app hub: a 512x512 circle on a transparent background.
