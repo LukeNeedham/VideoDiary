@@ -25,8 +25,8 @@ F-Droid.
 - **Navigation**: Navigation 3 (`androidx.navigation3`)
 - **Media**: CameraX (recording) + Media3 (ExoPlayer for playback, Transformer/Effect for export)
 - **Persistence**: AndroidX DataStore (preferences) for settings; plain files (via `Context.filesDir`) for videos; Room for saved recaps
-- **Shared library**: [`com.lukeneedham:common`](https://github.com/LukeNeedham/ci-workflows/tree/main/common) (logger, crash handler, Debug/Logs/Crashes pages), from the Maven repository at `https://lukeneedham.github.io/ci-workflows/maven` (added in `settings.gradle.kts`, version in `buildSrc/.../deps.kt`)
-- **Build**: Gradle Kotlin DSL, version catalog-style deps centralized in `buildSrc` (see below)
+- **Shared library**: [`com.lukeneedham:common`](https://github.com/LukeNeedham/ci-workflows/tree/main/common) (logger, crash handler, Debug/Logs/Crashes pages), from the Maven repository at `https://lukeneedham.github.io/ci-workflows/maven` (added in `settings.gradle.kts`, version in `gradle/libs.versions.toml`)
+- **Build**: Gradle Kotlin DSL, dependencies and plugins centralized in the version catalog `gradle/libs.versions.toml`, used as `libs.…` (see below)
 - **Min/Target/Compile SDK**: minSdk 23, targetSdk 35, compileSdk 36 (minSdk 23 and compileSdk 36 are required by the shared library)
 - **Java/Kotlin target**: Java 11, Kotlin 2.2.21, AGP 8.13.2, Gradle 8.14.3, KSP 2.2.21-2.0.4 (Kotlin 2.2 or newer is required by the shared library)
 
@@ -54,7 +54,7 @@ app/                         Android app module
   src/debug/res/              Debug-only resources (e.g. preview_video drawable for screenshots)
   src/test/                   JVM unit tests
   src/androidTest/            Instrumented tests
-buildSrc/                     Centralized dependency version catalog (deps.kt)
+gradle/libs.versions.toml     Version catalog: every dependency and plugin
 docs/                         Technical docs (Release process, Screenshots)
 metadata/                     F-Droid metadata (changelogs, screenshots, store listing)
 .github/workflows/            CI: build APK on PRs (shared workflows), attach as a GitHub Release asset
@@ -184,8 +184,8 @@ docs: `docs/using-the-library.md` there). The app has no logger of its own.
 
 - Debug builds use a checked-in `debug.keystore` (in repo root, referenced from `app/build.gradle.kts`)
   for consistent signing, and append `.dbg` to the application ID.
-- Dependency versions are centralized in `buildSrc/src/main/kotlin/deps.kt` (object `deps`) — add new
-  dependencies there rather than hardcoding versions in `app/build.gradle.kts`.
+- Dependency versions are centralized in `gradle/libs.versions.toml` (used as `libs.…`) — add new
+  dependencies and plugins there rather than hardcoding versions in `app/build.gradle.kts`.
 
 ## CI/CD
 
