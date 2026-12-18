@@ -1,7 +1,7 @@
 [versions]
 # The shared library (logger, crash handler, debug pages): https://github.com/LukeNeedham/ci-workflows
 # Bumped by ci-workflows, see docs/bump-common.md there
-common = "0.12.0"
+common = "1.0.0"
 
 [libraries]
 common = { module = "com.lukeneedham:common", version.ref = "common" }
