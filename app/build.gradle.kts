@@ -130,7 +130,7 @@ dependencies {
     implementation(deps.libs.koin.viewModel)
 
     // Shared logger, crash handler and debug pages
-    implementation(deps.libs.common.library)
+    implementation(libs.common)
 
     // Datastore
     implementation(deps.libs.androidx.datastore)
