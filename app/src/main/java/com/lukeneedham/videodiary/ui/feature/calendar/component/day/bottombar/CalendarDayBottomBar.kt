@@ -49,6 +49,7 @@ private val YearFontSize = 10.sp
 fun CalendarDayBottomBar(
     videoPlayerController: VideoPlayerController,
     day: Day,
+    today: LocalDate,
     isEditable: Boolean,
     onMenuClick: () -> Unit,
     openDayPicker: () -> Unit,
@@ -76,7 +77,7 @@ fun CalendarDayBottomBar(
 
         CalendarDateDisplay(
             date = date,
-            today = day.today,
+            today = today,
             onClick = openDayPicker,
             modifier = Modifier.align(Alignment.Center),
         )
@@ -227,6 +228,7 @@ private fun Preview() {
     CalendarDayBottomBar(
         videoPlayerController = rememberVideoPlayerController(),
         day = MockDataCalendar.dayWithVideo,
+        today = MockDataCalendar.today,
         isEditable = false,
         onMenuClick = {},
         openDayPicker = {},
@@ -242,6 +244,7 @@ private fun PreviewEditableNoVideo() {
     CalendarDayBottomBar(
         videoPlayerController = rememberVideoPlayerController(),
         day = MockDataCalendar.dayWithoutVideo,
+        today = MockDataCalendar.today,
         isEditable = true,
         onMenuClick = {},
         openDayPicker = {},

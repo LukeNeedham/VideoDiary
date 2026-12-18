@@ -14,12 +14,10 @@ object MockDataCalendar {
     val dayWithVideo = Day(
         date = LocalDate.of(2024, 12, 27),
         videoFile = file,
-        today = today,
     )
     val dayWithoutVideo = Day(
         date = today,
         videoFile = null,
-        today = today,
     )
     val days = listOf(
         dayWithVideo,
