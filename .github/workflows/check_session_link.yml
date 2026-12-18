@@ -1,0 +1,13 @@
+# Copied from LukeNeedham/ci-workflows (callers/check_session_link.yml). Do not edit it here: change it there.
+name: Check Session Link
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  session-link:
+    uses: LukeNeedham/ci-workflows/.github/workflows/session_link_check.yml@main
