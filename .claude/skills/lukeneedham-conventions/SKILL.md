@@ -146,7 +146,7 @@ below are enough.
 - **Small classes with one job**: no God classes for engines, worlds or managers. Split by responsibility and let a thin class step the
   parts in order (`docs/app-conventions.md#naming`).
 - **CI checks these rules.** The `conventions` job of every PR fails on a Koin module that configures, a `KoinModules.kt` or `KoinQualifier.kt` with more than its
-  object, an `AndroidViewModel`, a plain androidx `viewModel()`, a string qualifier, or an acronym in capitals in a name (`docs/conventions-check.md`). Run it with
+  object, an `AndroidViewModel`, a plain androidx `viewModel()`, a string qualifier, or an acronym in capitals in a name, a clock read inside a composable (the ViewModel reads it and passes it down), or unseeded randomness in a preview (`docs/conventions-check.md`, `docs/app-conventions.md#clocks-and-randomness-in-composables`). Run it with
   `python3 scripts/check_conventions.py <app>` from `LukeNeedham/ci-workflows`.
 - **Coil 3 for image loading** (`io.coil-kt.coil3:coil-compose`, not Coil 2.x, Glide or Picasso): `AsyncImage`
   for files, URIs and URLs. Add `coil-network-okhttp` only if the app loads images over the network.
