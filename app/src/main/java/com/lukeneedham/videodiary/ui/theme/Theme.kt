@@ -6,20 +6,12 @@ import androidx.compose.material.darkColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 
 val LocalAppTheme = staticCompositionLocalOf<AppThemeValues> { error("No AppTheme provided") }
 
 private val darkTheme = AppThemeValues(
-    background = AppBackground,
-    card = AppSurface,
-    textPrimary = Color.White,
-    onAccent = Color.Black,
-    accent = AccentHighlight,
-    onAccept = Color.Black,
-    accept = AccentAccept,
-    error = Color(0xFFCF6679),
+    colors = DarkAppColors,
     fontFamily = FontFamily.Default,
 )
 
@@ -28,21 +20,22 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     val values = darkTheme
+    val colors = values.colors
     CompositionLocalProvider(LocalAppTheme provides values) {
         // Material components used by the app read this; the app's own code reads AppTheme.current.
         @Suppress("NoMaterialTheme")
         MaterialTheme(
             colors = darkColors(
-                primary = values.accent,
-                primaryVariant = values.accent,
-                secondary = values.accept,
-                background = values.background,
-                surface = values.card,
-                error = values.error,
-                onPrimary = values.onAccent,
-                onSecondary = values.onAccept,
-                onBackground = values.textPrimary,
-                onSurface = values.textPrimary,
+                primary = colors.accent,
+                primaryVariant = colors.accent,
+                secondary = colors.accept,
+                background = colors.background,
+                surface = colors.card,
+                error = colors.error,
+                onPrimary = colors.onAccent,
+                onSecondary = colors.onAccept,
+                onBackground = colors.textPrimary,
+                onSurface = colors.textPrimary,
             ),
             content = content,
         )

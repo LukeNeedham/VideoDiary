@@ -5,15 +5,15 @@ import com.lukeneedham.common.ui.DebugTheme
 import com.lukeneedham.common.ui.ProvideDebugSettings
 
 internal fun AppThemeValues.toDebugTheme() = DebugTheme(
-    background = background,
-    onBackground = textPrimary,
-    surface = card,
-    onSurface = textPrimary,
-    primary = accent,
-    onPrimary = onAccent,
-    outline = textPrimary.copy(alpha = 0.4f),
-    error = error,
-    warning = accept,
+    background = colors.background,
+    onBackground = colors.textPrimary,
+    surface = colors.card,
+    onSurface = colors.textPrimary,
+    primary = colors.accent,
+    onPrimary = colors.onAccent,
+    outline = colors.textPrimary.copy(alpha = 0.4f),
+    error = colors.error,
+    warning = colors.accept,
     fontFamily = fontFamily,
 )
 
