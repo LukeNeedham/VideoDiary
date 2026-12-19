@@ -11,6 +11,7 @@ import com.lukeneedham.videodiary.data.persistence.SettingsDao
 import com.lukeneedham.videodiary.data.persistence.VideosDao
 import com.lukeneedham.videodiary.data.repository.CalendarRepository
 import com.lukeneedham.videodiary.data.repository.VideoResolutionRepository
+import com.lukeneedham.videodiary.data.repository.CurrentDateRepository
 import com.lukeneedham.videodiary.domain.model.Day
 import com.lukeneedham.videodiary.ui.feature.common.datepicker.groupedByMonth
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.VideoPlayerController
@@ -19,6 +20,7 @@ import java.time.LocalDate
 
 class CalendarViewModel(
     private val calendarRepository: CalendarRepository,
+    private val currentDateRepository: CurrentDateRepository,
     private val videosDao: VideosDao,
     private val settingsDao: SettingsDao,
     private val videoResolutionRepository: VideoResolutionRepository,
@@ -39,8 +41,12 @@ class CalendarViewModel(
     var videoAspectRatio by mutableStateOf<Float?>(null)
         private set
 
+    /** Today, which changes at midnight. The UI never reads the clock: it is given this */
+    var today by mutableStateOf(currentDateRepository.today())
+        private set
+
     val startDate by derivedStateOf {
-        days.firstOrNull()?.date ?: LocalDate.now()
+        days.firstOrNull()?.date ?: today
     }
 
     var currentDayIndex by mutableIntStateOf(0)
@@ -52,6 +58,9 @@ class CalendarViewModel(
     init {
         viewModelScope.launch {
             videoAspectRatio = videoResolutionRepository.getAspectRatio()
+        }
+        viewModelScope.launch {
+            currentDateRepository.currentDate.collect { today = it }
         }
         viewModelScope.launch {
             settingsDao.getAllowEditPastDaysFlow().collect { allow ->
@@ -74,6 +83,10 @@ class CalendarViewModel(
 
     fun setCurrentDay(index: Int) {
         currentDayIndex = index
+    }
+
+    fun goToToday() {
+        goToDate(today)
     }
 
     fun goToDate(date: LocalDate) {

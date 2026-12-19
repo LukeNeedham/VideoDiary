@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.videodiary.data.persistence.SavedRecapsDao
 import com.lukeneedham.videodiary.data.repository.CalendarRepository
+import com.lukeneedham.videodiary.data.repository.CurrentDateRepository
 import com.lukeneedham.videodiary.data.repository.VideoResolutionRepository
 import com.lukeneedham.videodiary.domain.model.Day
 import com.lukeneedham.videodiary.ui.feature.common.datepicker.groupedByMonth
@@ -20,6 +21,7 @@ import java.time.LocalDate
 
 class RecapCreateCustomViewModel(
     private val calendarRepository: CalendarRepository,
+    private val currentDateRepository: CurrentDateRepository,
     private val savedRecapsDao: SavedRecapsDao,
     private val videoResolutionRepository: VideoResolutionRepository,
 ) : ViewModel() {
@@ -74,6 +76,10 @@ class RecapCreateCustomViewModel(
     var videoAspectRatio by mutableStateOf<Float?>(null)
         private set
 
+    /** Today, which changes at midnight. The UI never reads the clock: it is given this */
+    var today by mutableStateOf(currentDateRepository.today())
+        private set
+
     val diaryStartDate by derivedStateOf {
         allDays.firstOrNull()?.date
     }
@@ -91,6 +97,9 @@ class RecapCreateCustomViewModel(
     init {
         viewModelScope.launch {
             videoAspectRatio = videoResolutionRepository.getAspectRatio()
+        }
+        viewModelScope.launch {
+            currentDateRepository.currentDate.collect { today = it }
         }
         viewModelScope.launch {
             calendarRepository.allDays.collect { days ->

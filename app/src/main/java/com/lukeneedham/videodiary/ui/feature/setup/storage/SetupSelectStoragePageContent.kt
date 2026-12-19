@@ -23,6 +23,7 @@ import com.lukeneedham.videodiary.domain.model.VideoStorageLocation
 import com.lukeneedham.videodiary.ui.feature.common.SingleOptionSelector
 import com.lukeneedham.videodiary.ui.feature.setup.SetupStepHeader
 import com.lukeneedham.videodiary.ui.theme.AccentRecord
+import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.Typography
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 

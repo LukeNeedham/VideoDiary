@@ -1,5 +1,6 @@
 package com.lukeneedham.videodiary.ui.theme
 
+// NoMaterialTheme: the app theme is where the Material theme is set up and read
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.darkColors
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ private val VideoDiaryColors = darkColors(
 fun AppTheme(
     content: @Composable () -> Unit
 ) {
+    // NoMaterialTheme: the app theme is where the Material theme is set up and read
     MaterialTheme(
         colors = VideoDiaryColors,
         content = content,

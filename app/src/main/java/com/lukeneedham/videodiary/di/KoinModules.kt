@@ -183,6 +183,7 @@ object KoinModules {
         viewModel {
             CalendarViewModel(
                 calendarRepository = get(),
+                currentDateRepository = get(),
                 videosDao = get(),
                 settingsDao = get(),
                 videoResolutionRepository = get(),
@@ -198,6 +199,7 @@ object KoinModules {
         viewModel {
             RecapCreateCustomViewModel(
                 calendarRepository = get(),
+                currentDateRepository = get(),
                 savedRecapsDao = get(),
                 videoResolutionRepository = get(),
             )

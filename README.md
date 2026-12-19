@@ -49,9 +49,9 @@ The screenshot previews use the drawable `preview_video` as the placeholder imag
 PNG, so it lives under `app/src/debug/res/drawable` and is left out of release builds; the default drawable folder
 holds a simple fallback so that release builds still compile. See [docs/Screenshots.md](docs/Screenshots.md).
 
-## Contributing
+## Wishlist
 
-Branch from `main`, make the change, and open a pull request. CI must be green before it is merged.
+What is wanted next is in the [wishlist](https://github.com/LukeNeedham/VideoDiary/tree/main/wishlist), one Markdown file per idea.
 
 ## License
 

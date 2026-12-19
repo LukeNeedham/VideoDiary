@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   pull_request:
 
-    types: [opened, reopened, synchronize, closed]
+    types: [opened, reopened, synchronize, edited, closed]
 
 permissions:
   contents: write
