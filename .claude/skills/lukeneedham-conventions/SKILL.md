@@ -50,7 +50,7 @@ below are enough.
   APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
   the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
   `docs/pr-description.md`): **never write or edit the PR description by hand**, it is overwritten on every push and build. Commit
-  `PRs/<branch>/pr.json` (`session` link and `description`) instead.
+  `PRs/<branch>/pr.json` (`session` link, `description` and `testing`: a list of steps, without numbers, for a manual tester, assuming the updated app is installed; when the change changes, edit only the steps that changed and keep the others word for word, because AppHub remembers a tick by the step's exact text) instead.
 - **Claude Code hooks block some edits** (`.claude/hooks/`, synced): an edit of a source file until this skill has been read in the session; of a generated or
   synced file (`README.md`, `docs/screenshots/`, `.claude/`, the callers) and a hand-written PR description; a `git push` without a valid `PRs/<branch>/pr.json`;
   and a `.kt` edit that breaks a rule of the `conventions` job is reported at once. The message says what to do instead: do that, never work around the hook
