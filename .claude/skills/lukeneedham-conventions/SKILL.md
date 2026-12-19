@@ -12,11 +12,11 @@ there. The same goes for the callers in `.github/workflows/`.
 The long guides are in that repo's `docs/`: `new-app.md` (read first when starting an app), `setup.md`,
 `app-config.md`, `app-icon.md`, `readme.md` (the README layout and `readme.yml`), `pages.md` (`XPage` and
 `XPageContent`), `app-shell.md` (`MainActivity`, `Root`, navigation), `networking.md` (Ktor/OkHttp, DTOs, the network log), `screenshots.md` (the README screenshots), `app-conventions.md`, `library.md`,
-`using-the-library.md`, `consuming-apps.md` and `create-app.md` (how a new app repo is created). If you can reach GitHub, read the relevant page; otherwise the rules
+`using-the-library.md`, `consuming-apps.md`, `wishlist.md` (the wishlist directory) and `create-app.md` (how a new app repo is created) and `hooks-and-checks.md` (the Claude Code hooks of the app and the checks they share with CI). If you can reach GitHub, read the relevant page; otherwise the rules
 below are enough.
 
 ## Project
-- Kotlin only, Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), Gradle wrapper.
+- Kotlin only, Gradle Kotlin DSL, Gradle wrapper. **Every** dependency and plugin is in the version catalog (`gradle/libs.versions.toml`) and used as `libs.…`: never an inline version string, never `buildSrc`.
 - Package `com.lukeneedham.<app>` for both `namespace` and `applicationId`. App module is `:app`.
 - AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3 (bump together); `compileSdk`/`targetSdk` 36; `minSdk` 23+; JDK 17.
 - **Commit a debug keystore** at `app/debug.keystore` (alias `androiddebugkey`, password `android`) and
@@ -38,16 +38,23 @@ below are enough.
   `AppTheme` and a `SettingsPage` with the `DebugButton`. Look at what is there before adding anything, and keep Android-only
   code out of `commonMain`.
 - Every app has all the callers of `ci-workflows`' `callers/`, copied by the sync: never edit, rename or delete one
-  (`docs/setup.md` there documents each). The release run fails at once, with a message that lists what is missing, until the
-  app has the four release secrets and `gradle/android-release.gradle`.
+  (`docs/setup.md` there documents each). **Releases are optional** (`docs/setup.md`): an app that does not publish releases never runs the release workflow, and
+  missing release secrets or `gradle/android-release.gradle` are not a defect to report or fix. Only if the workflow is
+  run does it fail at once, with a message that lists what is missing, until the app has the four release secrets and
+  `gradle/android-release.gradle`.
 - A PR that changes no Android source file (only `docs/`, `.claude/`, or Markdown outside a `src/` folder) is not built, so it has no APK and no AppHub comment from CI.
 - CI's own commits (generated screenshots, icon and README) are pushed with the owner's `GENERATED_COMMIT_TOKEN` when the app has it, and are not built again.
 - Debug mode always comes from `BuildConfig.DEBUG`.
-- Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/apphub/pr/<repo name>/<number>`,
-  also in CI's AppHub comment) into the chat as soon as the PR is open, without waiting for the build, and not the
+- Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/apphub/pr/<id>/<number>`,
+  also at the top of the PR description, which CI generates; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, never the repo name) into the chat as soon as the PR is open, without waiting for the build, and not the
   APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
-  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<repo name>/<number>)`. Put the same line
-  at the very top of the PR description, so the PR page is one tap from the AppHub link too.
+  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
+  `docs/pr-description.md`): **never write or edit the PR description by hand**, it is overwritten on every push and build. Commit
+  `PRs/<branch>/pr.json` (`session` link and `description`) instead.
+- **Claude Code hooks block some edits** (`.claude/hooks/`, synced): an edit of a source file until this skill has been read in the session; of a generated or
+  synced file (`README.md`, `docs/screenshots/`, `.claude/`, the callers) and a hand-written PR description; a `git push` without a valid `PRs/<branch>/pr.json`;
+  and a `.kt` edit that breaks a rule of the `conventions` job is reported at once. The message says what to do instead: do that, never work around the hook
+  (`docs/hooks-and-checks.md`).
 
 ## App icon
 - `app-icon.png` at the repo root is the icon for the app hub: a 512x512 circle on a transparent background.
@@ -57,6 +64,9 @@ below are enough.
   `git pull --rebase` to pick up the bot's `app-icon.png` commit before pushing again.
 - To look at it first (optional): `pip install cairosvg pillow`, fetch `scripts/render_app_icon.py` from `main`
   of `LukeNeedham/ci-workflows` and run it from the repo root.
+
+## Wishlist
+- **Wishlist**: `wishlist/` at the repo root holds one Markdown file per wanted feature or change (CI creates the directory; `docs/wishlist.md` in `LukeNeedham/ci-workflows`). When asked to pick up a wishlist item, implement it and **delete its file in the same PR**. Never add items unasked.
 
 ## README
 - `README.md` is **generated by CI from `readme.yml`** (repo root) in the standard layout of `docs/readme.md` in
@@ -116,6 +126,10 @@ below are enough.
   use `collectAsStateWithLifecycle()` and send events up as function calls; no logic in composables.
 - Coroutines + Flow; `viewModelScope` for screen work. UI -> domain/data layers; no Android types in the lower layer.
 - **Never `AndroidViewModel`** (banned in every app): ViewModels extend `ViewModel` and take their dependencies (never an `Application` or `Context`) as constructor parameters, provided by Koin.
+- **Always `koinViewModel<XViewModel>()`** (`org.koin.compose.viewmodel.koinViewModel`), **never the plain androidx `viewModel<XViewModel>()`**
+  (`androidx.lifecycle.viewmodel.compose.viewModel`), `ViewModelProvider`, `by viewModels()` or `hiltViewModel()`, anywhere (the navigation host and the
+  onboarding gate included, and not even as an unused import). The androidx call needs a no-arg constructor, so a ViewModel with constructor parameters
+  **crashes the app on launch**. CI fails on it (`koin-view-model`).
 - **Koin for dependency injection, in every app without exception**: `module { }` with `singleOf` / `viewModelOf` / `factoryOf`, `startKoin`
   in `Application.onCreate`, `koinViewModel()` in composables. Constructor injection; classes never call Koin.
   **All Koin modules live in one Kotlin `object` named `KoinModules`** (`<app package>.di`, `val modules: List<Module>`;
@@ -131,15 +145,21 @@ below are enough.
 - **Naming: an acronym is an ordinary word in camel case** (`docs/app-conventions.md#naming`): `IosSdkManager`, not `iOSSDKManager`;
   `HttpClient`, `parseJson`, `UserDto`, `UiState`, `userId`, never `HTTPClient`, `parseJSON`, `UserDTO`, `UIState`, `userID`. Only a name a library
   or platform API fixes (an override, `Dispatchers.IO`) keeps its spelling.
+- **No all-caps names** (`docs/app-conventions.md#naming`), in game code too: enum entries are upper camel case (`GamePhase.GameOver`), and
+  constants are camel case like any property (`const val maxRetries = 3`, `SnakeTuning.speed`), never `SCREAMING_SNAKE_CASE`. Only a name a
+  library or platform API fixes keeps its spelling (`Dispatchers.IO`).
+- **Small classes with one job**: no God classes for engines, worlds or managers. Split by responsibility and let a thin class step the
+  parts in order (`docs/app-conventions.md#naming`).
 - **CI checks these rules.** The `conventions` job of every PR fails on a Koin module that configures, a `KoinModules.kt` or `KoinQualifier.kt` with more than its
-  object, an `AndroidViewModel`, a string qualifier, or an acronym in capitals in a name (`docs/conventions-check.md`). Run it with
+  object, an `AndroidViewModel`, a plain androidx `viewModel()`, a string qualifier, or an acronym in capitals in a name, a clock read inside a composable (the ViewModel reads it and passes it down), or unseeded randomness in a preview (`docs/conventions-check.md`, `docs/app-conventions.md#clocks-and-randomness-in-composables`). Run it with
   `python3 scripts/check_conventions.py <app>` from `LukeNeedham/ci-workflows`.
 - **Coil 3 for image loading** (`io.coil-kt.coil3:coil-compose`, not Coil 2.x, Glide or Picasso): `AsyncImage`
   for files, URIs and URLs. Add `coil-network-okhttp` only if the app loads images over the network.
 - Unit tests for ViewModels and repositories (JUnit, `kotlinx-coroutines-test`).
 
 ## Libraries and code patterns (details: `docs/app-conventions.md`)
-- **Networking (only apps that make network calls; `docs/networking.md`)**: Ktor client with the OkHttp engine. Every model from the
+- **Networking (only apps that make network calls; `docs/networking.md`)**: a new app has **no Ktor, no `coil-network-okhttp` and no
+  `INTERNET` permission**; the optional skill `networking-setup` adds them (and the client) when a feature needs the network. Ktor client with the OkHttp engine. Every model from the
   network is a `@Serializable` **`XDto`** (`UserDto`, never `UserDTO`/`UserResponse`) with **every property nullable and defaulting
   to `null`** (enums as `String?`) and a lenient `Json` (`ignoreUnknownKeys`, `isLenient`, `coerceInputValues`, `explicitNulls = false`), so
   no API response can crash the app. A mapper `XDto.toDomain()` (never throwing; defaults, fallbacks, drops unusable items) turns each
@@ -163,8 +183,10 @@ below are enough.
 
 ## Shared library (`com.lukeneedham:common`)
 - Every app uses it, Compose or not. Repository `https://lukeneedham.github.io/ci-workflows/maven` (group
-  `com.lukeneedham` only); version in `libs.versions.toml`. Call
+  `com.lukeneedham` only); the version is the `common` entry of `libs.versions.toml` and nowhere else (the dependency is
+  `libs.common`, never an inline string or `buildSrc`: CI bumps non-breaking releases there by auto-merge PRs). Call
   `DebugKit.init(DebugKitConfig(enabled = BuildConfig.DEBUG))` first thing in `Application.onCreate`.
+  The debug page's AppHub button needs nothing from the app: the sync writes the app's AppHub id as the asset `apphub-id.txt`.
 - Use `Logger.d/i/w/e`, never `Log` or `println`, and log caught failures instead of swallowing them.
 - The debug pages are optional. An app that shows them wraps the UI in
   `ProvideDebugSettings(theme = AppTheme.current.toDebugTheme())`, inside `AppTheme` (the library uses no Material:
@@ -173,5 +195,10 @@ below are enough.
   `NetworkLogInterceptor()` to its OkHttp client or Ktor OkHttp `engine { }`), and puts a `DebugButton` on a settings page (never a floating button). The library's `DebugPage` shows
   the app's package and version; an app with its own debug tools keeps its own debug page with a button to it.
   Scale animation durations with `LocalAnimationSpeed.current.scale(ms)`.
+- **Page transitions** come from the library: the `NavDisplay` of `AppNavigation` sets `transitionSpec = navForwardTransition()`, `popTransitionSpec = navBackTransition()` and `predictivePopTransitionSpec = navPredictiveBackTransition()` (a slide, never a fade, never an app-specific copy). The manifest's `<application>` sets `android:enableOnBackInvokedCallback="true"` so the back gesture drives it (predictive back); a `BackHandler` is enabled only while it has something to close.
+- **⛔ Never try to switch an app's accessibility services back on from the app after an update.** It does not work, even with the `WRITE_SECURE_SETTINGS` adb permission
+  and an update receiver (tried in Bar and Android-Dock: the system undoes every write). The cause is that an app installed from a file is "restricted" on Android 13+; an app
+  installed through a `PackageInstaller` session (AppHub, an app store, `adb install`) keeps its accessibility service on across updates. So: no receiver, no adb grant, no retries,
+  no "missing permission" warning. Update through AppHub, and say so in the app's `readme.yml`. Details: `docs/accessibility.md`.
 - "Update all consuming apps" means every app in `apps.json` of `ci-workflows`: bump `common` in each, one PR per
   app.

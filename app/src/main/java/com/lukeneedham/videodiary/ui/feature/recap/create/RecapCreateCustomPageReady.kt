@@ -48,6 +48,7 @@ fun RecapCreateCustomPageReady(
     totalVideoCount: Int,
     months: List<List<Day>>,
     videoAspectRatio: Float?,
+    today: LocalDate,
     selectedVideoCount: Int?,
     selectedDayThumbnails: List<RecapDayThumbnail>?,
     recapStartDate: LocalDate,
@@ -164,6 +165,7 @@ fun RecapCreateCustomPageReady(
             DiaryDatePickerSheet(
                 months = months,
                 videoAspectRatio = videoAspectRatio,
+                today = today,
                 onDateSelected = onStartDateSelected,
                 initialFocusedDate = recapStartDate,
                 onDismiss = { showStartDatePicker = false },
@@ -173,6 +175,7 @@ fun RecapCreateCustomPageReady(
             DiaryDatePickerSheet(
                 months = months,
                 videoAspectRatio = videoAspectRatio,
+                today = today,
                 initialFocusedDate = recapEndDate,
                 // The recap can't end before it starts
                 minDate = recapStartDate,
@@ -214,6 +217,7 @@ private fun Preview() {
             totalVideoCount = 10,
             months = MockDataDiaryDatePicker.months,
             videoAspectRatio = MockDataDiaryDatePicker.videoAspectRatio,
+            today = MockDataDiaryDatePicker.endDate,
             selectedVideoCount = 5,
             selectedDayThumbnails = emptyList(),
             recapStartDate = MockDataRecapCreateCustom.startDate,

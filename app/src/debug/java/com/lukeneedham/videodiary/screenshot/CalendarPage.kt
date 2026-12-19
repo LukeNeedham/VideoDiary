@@ -18,6 +18,8 @@ import java.time.LocalDate
 @Preview
 @Composable
 private fun CalendarPageScreenshot() {
+    // A fixed "today", so that the screenshot does not change with the date it is rendered on
+    val today = LocalDate.of(2024, 12, 28)
     AppTheme {
         Box(modifier = Modifier.background(AppBackground)) {
             val days = listOf(
@@ -28,11 +30,13 @@ private fun CalendarPageScreenshot() {
                 days = days,
                 months = days.groupedByMonth(),
                 videoAspectRatio = 9f / 16f,
+                today = today,
                 currentDayIndex = 1,
                 allowEditPastDays = false,
                 onRecordVideoClick = {},
                 onDeleteVideoClick = {},
                 goToDate = {},
+                goToToday = {},
                 setCurrentDayIndex = {},
                 share = {},
                 videoPlayerController = rememberVideoPlayerController(),
