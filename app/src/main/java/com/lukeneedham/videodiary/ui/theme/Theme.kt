@@ -6,6 +6,7 @@ import androidx.compose.material.darkColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.font.FontFamily
 
 val LocalAppTheme = staticCompositionLocalOf<AppThemeValues> { error("No AppTheme provided") }
 
@@ -13,7 +14,10 @@ val LocalAppTheme = staticCompositionLocalOf<AppThemeValues> { error("No AppThem
 fun AppTheme(
     content: @Composable () -> Unit
 ) {
-    val values = DarkAppThemeValues
+    val values = AppThemeValues(
+        colors = DarkColors,
+        typefaces = AppThemeValues.Typefaces(body = FontFamily.Default),
+    )
     val colors = values.colors
     CompositionLocalProvider(LocalAppTheme provides values) {
         // Material components used by the app read this; the app's own code reads AppTheme.current.
