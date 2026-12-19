@@ -14,7 +14,7 @@ internal fun AppThemeValues.toDebugTheme() = DebugTheme(
     outline = colors.textPrimary.copy(alpha = 0.4f),
     error = colors.error,
     warning = colors.accept,
-    fontFamily = fontFamily,
+    fontFamily = typefaces.body,
 )
 
 /**
