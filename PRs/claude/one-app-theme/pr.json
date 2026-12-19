@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj25ypZU8SqAgUC5tfmr",
+  "description": "Moves the app theme to the Theme convention: one `AppThemeValues` data class (colours named for their use, plus `fontFamily`) behind one `LocalAppTheme`, read as `AppTheme.current`. The dark-only look keeps the same values. `MaterialTheme` is now only wrapped once, inside `AppTheme`, for the Material components the app uses. `ProvideAppDebugSettings` no longer reads Material and maps the theme with `toDebugTheme()`.",
+  "testing": [
+    "Open the calendar and check the colours look the same as before: near-black background, yellow accent, green accept button",
+    "Open Settings and check the cards and text look unchanged",
+    "In a debug build open Settings > Debug > SDK debug, and check the Logs and Crashes pages use the same dark colours and fonts as the app",
+    "Open the record, check video and recap pages and check buttons, dialogs and sheets look unchanged"
+  ]
+}
