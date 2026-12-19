@@ -9,6 +9,7 @@ import com.lukeneedham.videodiary.domain.model.Day
 import com.lukeneedham.videodiary.ui.feature.calendar.CalendarPageContent
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.rememberVideoPlayerController
 import com.lukeneedham.videodiary.ui.theme.AppBackground
+import com.lukeneedham.videodiary.ui.theme.AppTheme
 import java.io.File
 import java.time.LocalDate
 
@@ -16,25 +17,27 @@ import java.time.LocalDate
 @Preview
 @Composable
 private fun CalendarPageScreenshot() {
-    // A fixed "today", so that the screenshot does not change with the date it is rendered on
-    val today = LocalDate.of(2024, 12, 28)
-    Box(modifier = Modifier.background(AppBackground)) {
-        CalendarPageContent(
-            days = listOf(
-                Day(date = LocalDate.of(2024, 12, 26), videoFile = File("")),
-                Day(date = LocalDate.of(2024, 12, 27), videoFile = File("")),
-            ),
-            today = today,
-            currentDayIndex = 1,
-            allowEditPastDays = false,
-            onRecordVideoClick = {},
-            onDeleteVideoClick = {},
-            goToDate = {},
-            goToToday = {},
-            setCurrentDayIndex = {},
-            share = {},
-            videoPlayerController = rememberVideoPlayerController(),
-            onMenuClick = {},
-        )
+    AppTheme {
+        // A fixed "today", so that the screenshot does not change with the date it is rendered on
+        val today = LocalDate.of(2024, 12, 28)
+        Box(modifier = Modifier.background(AppBackground)) {
+            CalendarPageContent(
+                days = listOf(
+                    Day(date = LocalDate.of(2024, 12, 26), videoFile = File("")),
+                    Day(date = LocalDate.of(2024, 12, 27), videoFile = File("")),
+                ),
+                today = today,
+                currentDayIndex = 1,
+                allowEditPastDays = false,
+                onRecordVideoClick = {},
+                onDeleteVideoClick = {},
+                goToDate = {},
+                goToToday = {},
+                setCurrentDayIndex = {},
+                share = {},
+                videoPlayerController = rememberVideoPlayerController(),
+                onMenuClick = {},
+            )
+        }
     }
 }

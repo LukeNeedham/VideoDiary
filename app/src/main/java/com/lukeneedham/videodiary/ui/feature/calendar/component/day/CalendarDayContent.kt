@@ -9,6 +9,7 @@ import com.lukeneedham.videodiary.ui.feature.calendar.MockDataCalendar
 import com.lukeneedham.videodiary.ui.feature.calendar.component.day.card.CalendarDayCard
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.VideoPlayerController
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.rememberVideoPlayerController
+import com.lukeneedham.videodiary.ui.theme.AppTheme
 import java.time.LocalDate
 
 @Composable
@@ -34,13 +35,15 @@ fun CalendarDayContent(
 
 @Preview
 @Composable
-internal fun PreviewCalendarDayContent() {
-    CalendarDayContent(
-        day = MockDataCalendar.dayWithVideo,
-        today = MockDataCalendar.today,
-        allowEditPastDays = false,
-        onRecordVideoClick = {},
-        videoAspectRatio = 1f,
-        videoPlayerController = rememberVideoPlayerController(),
-    )
+private fun PreviewCalendarDayContent() {
+    AppTheme {
+        CalendarDayContent(
+            day = MockDataCalendar.dayWithVideo,
+            today = MockDataCalendar.today,
+            allowEditPastDays = false,
+            onRecordVideoClick = {},
+            videoAspectRatio = 1f,
+            videoPlayerController = rememberVideoPlayerController(),
+        )
+    }
 }

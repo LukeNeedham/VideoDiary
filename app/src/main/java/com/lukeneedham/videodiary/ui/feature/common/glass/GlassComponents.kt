@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.theme.AccentAccept
 import com.lukeneedham.videodiary.ui.theme.AccentRecord
+import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.GlassBorder
 import com.lukeneedham.videodiary.ui.theme.GlassFill
 
@@ -226,34 +227,36 @@ fun VideoControlsRow(
 @Preview
 @Composable
 private fun PreviewGlassComponents() {
-    Box(
-        modifier = Modifier
-            .background(Color.DarkGray)
-            .padding(20.dp),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    AppTheme {
+        Box(
+            modifier = Modifier
+                .background(Color.DarkGray)
+                .padding(20.dp),
         ) {
-            GlassIconButton(
-                iconRes = R.drawable.close,
-                contentDescription = "Close",
-                onClick = {},
-            )
-            GlassButton(
-                text = "Retake",
-                onClick = {},
-            )
-            GlassRecordButton(
-                isRecording = false,
-                onClick = {},
-                modifier = Modifier.size(76.dp),
-            )
-            GlassRecordButton(
-                isRecording = true,
-                onClick = {},
-                modifier = Modifier.size(76.dp),
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassIconButton(
+                    iconRes = R.drawable.close,
+                    contentDescription = "Close",
+                    onClick = {},
+                )
+                GlassButton(
+                    text = "Retake",
+                    onClick = {},
+                )
+                GlassRecordButton(
+                    isRecording = false,
+                    onClick = {},
+                    modifier = Modifier.size(76.dp),
+                )
+                GlassRecordButton(
+                    isRecording = true,
+                    onClick = {},
+                    modifier = Modifier.size(76.dp),
+                )
+            }
         }
     }
 }

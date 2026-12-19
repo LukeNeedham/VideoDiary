@@ -10,6 +10,7 @@ import com.lukeneedham.videodiary.domain.model.Day
 import com.lukeneedham.videodiary.ui.feature.calendar.MockDataCalendar
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.VideoPlayerController
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.rememberVideoPlayerController
+import com.lukeneedham.videodiary.ui.theme.AppTheme
 import java.time.LocalDate
 
 @Composable
@@ -57,13 +58,15 @@ fun CalendarDayCard(
 
 @Preview
 @Composable
-internal fun PreviewCalendarDayCard() {
-    CalendarDayCard(
-        day = MockDataCalendar.dayWithVideo,
-        today = MockDataCalendar.today,
-        videoAspectRatio = 1f,
-        allowRetakeForPastDays = false,
-        onRecordVideoClick = {},
-        videoPlayerController = rememberVideoPlayerController(),
-    )
+private fun PreviewCalendarDayCard() {
+    AppTheme {
+        CalendarDayCard(
+            day = MockDataCalendar.dayWithVideo,
+            today = MockDataCalendar.today,
+            videoAspectRatio = 1f,
+            allowRetakeForPastDays = false,
+            onRecordVideoClick = {},
+            videoPlayerController = rememberVideoPlayerController(),
+        )
+    }
 }
