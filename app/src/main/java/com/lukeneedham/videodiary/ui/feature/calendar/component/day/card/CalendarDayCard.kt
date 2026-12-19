@@ -11,10 +11,12 @@ import com.lukeneedham.videodiary.ui.feature.calendar.MockDataCalendar
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.VideoPlayerController
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.rememberVideoPlayerController
 import com.lukeneedham.videodiary.ui.theme.AppTheme
+import java.time.LocalDate
 
 @Composable
 fun CalendarDayCard(
     day: Day,
+    today: LocalDate,
     videoAspectRatio: Float,
     videoPlayerController: VideoPlayerController,
     allowRetakeForPastDays: Boolean,
@@ -26,7 +28,7 @@ fun CalendarDayCard(
         modifier = modifier
     ) {
         val video = day.videoFile
-        val isToday = day.isToday
+        val isToday = day.date == today
         if (video == null) {
             if (isToday) {
                 CalendarDayCardTodayMissing(
@@ -60,6 +62,7 @@ private fun Preview() {
     AppTheme {
         CalendarDayCard(
             day = MockDataCalendar.dayWithVideo,
+            today = MockDataCalendar.today,
             videoAspectRatio = 1f,
             allowRetakeForPastDays = false,
             onRecordVideoClick = {},

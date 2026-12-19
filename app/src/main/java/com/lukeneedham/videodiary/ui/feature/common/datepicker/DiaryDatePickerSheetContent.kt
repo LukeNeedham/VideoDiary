@@ -36,6 +36,8 @@ internal fun DiaryDatePickerSheetContent(
     months: List<List<Day>>,
     /** Null until it is known: a placeholder shows meanwhile */
     videoAspectRatio: Float?,
+    /** Today, which changes at midnight: days after it are not shown */
+    today: LocalDate,
     initialFocusedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     onJumpToToday: (() -> Unit)? = null,
@@ -70,6 +72,7 @@ internal fun DiaryDatePickerSheetContent(
         DiaryDatePicker(
             initialFocusedDate = initialFocusedDate,
             allMonths = months,
+            today = today,
             videoAspectRatio = videoAspectRatio,
             onDateSelected = { onDateSelected(it) },
             minDate = minDate,
@@ -105,6 +108,7 @@ private fun Preview() {
         DiaryDatePickerSheetContent(
             months = MockDataDiaryDatePicker.months,
             videoAspectRatio = MockDataDiaryDatePicker.videoAspectRatio,
+            today = MockDataDiaryDatePicker.endDate,
             initialFocusedDate = MockDataDiaryDatePicker.endDate,
             onDateSelected = {},
             onJumpToToday = {},

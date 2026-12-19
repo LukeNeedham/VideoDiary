@@ -33,11 +33,13 @@ internal fun CalendarPageContent(
     days: List<Day>,
     months: List<List<Day>>,
     videoAspectRatio: Float?,
+    today: LocalDate,
     currentDayIndex: Int,
     allowEditPastDays: Boolean,
     onRecordVideoClick: (date: LocalDate) -> Unit,
     onDeleteVideoClick: (date: LocalDate) -> Unit,
     goToDate: (date: LocalDate) -> Unit,
+    goToToday: () -> Unit,
     setCurrentDayIndex: (Int) -> Unit,
     share: (ShareRequest) -> Unit,
     videoPlayerController: VideoPlayerController,
@@ -69,6 +71,7 @@ internal fun CalendarPageContent(
         if (days.isNotEmpty()) {
             CalendarScroller(
                 days = days,
+                today = today,
                 allowEditPastDays = allowEditPastDays,
                 onRecordVideoClick = onRecordVideoClick,
                 onDeleteVideoClick = {
@@ -98,13 +101,12 @@ internal fun CalendarPageContent(
             DiaryDatePickerSheet(
                 months = months,
                 videoAspectRatio = videoAspectRatio,
+                today = today,
                 initialFocusedDate = currentDay.date,
                 onDateSelected = { date ->
                     goToDate(date)
                 },
-                onJumpToToday = {
-                    goToDate(LocalDate.now())
-                },
+                onJumpToToday = goToToday,
                 onDismiss = {
                     showDayPickerDialog = false
                 }
@@ -136,11 +138,13 @@ private fun PreviewOf(
             days = MockDataCalendar.days,
             months = MockDataCalendar.days.groupedByMonth(),
             videoAspectRatio = 9f / 16f,
+            today = MockDataCalendar.today,
             currentDayIndex = currentDayIndex,
             allowEditPastDays = false,
             onRecordVideoClick = {},
             onDeleteVideoClick = {},
             goToDate = {},
+            goToToday = {},
             setCurrentDayIndex = {},
             share = {},
             videoPlayerController = rememberVideoPlayerController(),

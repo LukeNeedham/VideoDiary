@@ -1,12 +1,12 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id(deps.plugins.application)
-    id(deps.plugins.kotlinAndroid)
-    id(deps.plugins.kotlinCompose)
-    id(deps.plugins.parcelize)
-    id(deps.plugins.kotlinSerialization)
-    id(deps.plugins.ksp)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    id("kotlin-parcelize")
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -89,68 +89,67 @@ kotlin {
 dependencies {
 
     // AndroidX
-    implementation(deps.libs.androidx.coreKtx)
-    implementation(deps.libs.androidx.lifecycle)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
 
     // Camera
-    implementation(deps.libs.camera.core)
-    implementation(deps.libs.camera.camera2)
-    implementation(deps.libs.camera.lifecycle)
-    implementation(deps.libs.camera.view)
-    implementation(deps.libs.camera.video)
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.camera.video)
 
     // Compose
-    implementation(deps.libs.compose.activity)
-    implementation(platform(deps.libs.compose.bom))
-    implementation(deps.libs.compose.ui)
-    implementation(deps.libs.compose.uiGraphics)
-    implementation(deps.libs.compose.tooling.preview)
-    implementation(deps.libs.compose.material)
-    implementation(deps.libs.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material)
+    implementation(libs.androidx.compose.material3)
 
     // Navigation
-    implementation(deps.libs.navigation.runtime)
-    implementation(deps.libs.navigation.ui)
-    implementation(deps.libs.navigation.viewModel)
-    implementation(deps.libs.navigation.serialization)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.kotlinx.serialization.core)
 
     // Media3
-    implementation(deps.libs.media3.player)
-    implementation(deps.libs.media3.transformer)
-    implementation(deps.libs.media3.effect)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.transformer)
+    implementation(libs.media3.effect)
 
     // Coil
-    implementation(deps.libs.coil.compose)
+    implementation(libs.coil.compose)
 
     // Koin
-    implementation(platform(deps.libs.koin.bom))
-    implementation(deps.libs.koin.core)
-    implementation(deps.libs.koin.android)
-    implementation(deps.libs.koin.compose)
-    implementation(deps.libs.koin.viewModel)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+    implementation(libs.koin.compose.viewmodel)
 
     // Shared logger, crash handler and debug pages
-    implementation(deps.libs.common.library)
+    implementation(libs.common)
 
     // Datastore
-    implementation(deps.libs.androidx.datastore)
+    implementation(libs.androidx.datastore.preferences)
 
     // Room
-    implementation(deps.libs.room.runtime)
-    implementation(deps.libs.room.ktx)
-    ksp(deps.libs.room.compiler)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     // Testing
-    testImplementation(deps.libs.testing.junit)
-    androidTestImplementation(deps.libs.testing.androidxJunit)
-    androidTestImplementation(deps.libs.testing.espresso)
-    androidTestImplementation(platform(deps.libs.compose.bom))
-    androidTestImplementation(deps.libs.testing.androidxJunit)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
 
     // Tooling
-    debugImplementation(deps.libs.compose.tooling.core)
-    debugImplementation(deps.libs.compose.tooling.manifest)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     // Desugaring
-    coreLibraryDesugaring(deps.libs.desugaring.coreLibrary)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 }
