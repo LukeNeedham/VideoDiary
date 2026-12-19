@@ -220,6 +220,8 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `LukeNeedham/ci-workflows` by CI, which keeps one PR titled "Sync from ci-workflows" open when they
   differ. Do not edit them here and do not copy them by hand: change them in ci-workflows. The callers
   hold no settings: every app is built the same way (see `docs/app-config.md` there).
+- **Before writing or changing any code, read the `lukeneedham-conventions` skill** (invoke it with the Skill tool) and check the task against it, including a wishlist item: if the
+  task conflicts with it, stop and tell the user before building. A hook blocks edits of source files until the skill has been read in the session.
 - **Always give the user the AppHub link when work on this app completes.** As soon as a PR is open,
   paste `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/videodiary/<PR number>)` into the chat
   on a line of its own, never inside a sentence (CI puts the same link at the top of the PR description), and
