@@ -171,7 +171,9 @@ below are enough.
 - **All text in `strings.xml`**, none hard-coded (including content descriptions).
 - **Own `AppTheme`**, a hand-made composition local holding colours and typefaces. Never read `MaterialTheme`
   in the app; always `AppTheme.current`. No fixed text-style scale: set font size and line height inline in
-  the composable, take only the typeface from the theme.
+  the composable, take only the typeface from the theme. The theme is one class (`AppThemeValues`) behind one composition
+  local, and **its colours are named for their use** (`card`, `border`, `textPrimary`, `accent`, `failed`), never for a Material slot
+  (`primary`, `onPrimary`, `surface`, `onSurface`, `outline`, `error`): add a name for a new meaning, even if the value repeats another's.
 - **One composable per file with its `@Preview`** (fake `UiState`, wrapped in `AppTheme`), and a preview for
   every composable; trivial ones can sit next to their parent and skip both.
 - **Previews:** a preview is a `private fun Preview()` in the file of its composable; with several in a file, the main
