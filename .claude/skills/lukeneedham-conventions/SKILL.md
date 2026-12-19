@@ -196,7 +196,5 @@ below are enough.
   and an update receiver (tried in Bar and Android-Dock: the system undoes every write). The cause is that an app installed from a file is "restricted" on Android 13+; an app
   installed through a `PackageInstaller` session (AppHub, an app store, `adb install`) keeps its accessibility service on across updates. So: no receiver, no adb grant, no retries,
   no "missing permission" warning. Update through AppHub, and say so in the app's `readme.yml`. Details: `docs/accessibility.md`.
-- **Windows an accessibility service adds to the `WindowManager` are plain `View`s, never a `ComposeView`** (no lifecycle owners in a service, the overlay is mostly touch handling, and it
-  is always on screen). Pages of the app stay Compose. Reasoning and what it does not cover: `docs/overlay-ui.md`.
 - "Update all consuming apps" means every app in `apps.json` of `ci-workflows`: bump `common` in each, one PR per
   app.
