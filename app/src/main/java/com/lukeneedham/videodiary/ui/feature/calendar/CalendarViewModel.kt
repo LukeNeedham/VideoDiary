@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.lukeneedham.videodiary.data.persistence.SettingsDao
 import com.lukeneedham.videodiary.data.persistence.VideosDao
 import com.lukeneedham.videodiary.data.repository.CalendarRepository
+import com.lukeneedham.videodiary.data.repository.CurrentDateRepository
 import com.lukeneedham.videodiary.domain.model.Day
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.VideoPlayerController
 import kotlinx.coroutines.launch
@@ -17,6 +18,7 @@ import java.time.LocalDate
 
 class CalendarViewModel(
     private val calendarRepository: CalendarRepository,
+    private val currentDateRepository: CurrentDateRepository,
     private val videosDao: VideosDao,
     private val settingsDao: SettingsDao,
 ) : ViewModel() {
@@ -30,8 +32,12 @@ class CalendarViewModel(
     var days by mutableStateOf<List<Day>>(emptyList())
         private set
 
+    /** Today, which changes at midnight. The UI never reads the clock: it is given this */
+    var today by mutableStateOf(currentDateRepository.today())
+        private set
+
     val startDate by derivedStateOf {
-        days.firstOrNull()?.date ?: LocalDate.now()
+        days.firstOrNull()?.date ?: today
     }
 
     var currentDayIndex by mutableIntStateOf(0)
@@ -41,6 +47,9 @@ class CalendarViewModel(
         private set
 
     init {
+        viewModelScope.launch {
+            currentDateRepository.currentDate.collect { today = it }
+        }
         viewModelScope.launch {
             settingsDao.getAllowEditPastDaysFlow().collect { allow ->
                 allowEditPastDays = allow
@@ -62,6 +71,10 @@ class CalendarViewModel(
 
     fun setCurrentDay(index: Int) {
         currentDayIndex = index
+    }
+
+    fun goToToday() {
+        goToDate(today)
     }
 
     fun goToDate(date: LocalDate) {

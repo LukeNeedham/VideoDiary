@@ -1,5 +1,6 @@
 package com.lukeneedham.videodiary.ui.theme
 
+// NoMaterialTheme: the app theme is where the Material theme is set up and read
 import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
@@ -13,6 +14,7 @@ import com.lukeneedham.common.ui.ProvideDebugSettings
 // lint:ignore PRV-7: only provides the debug settings, it draws nothing of its own
 @Composable
 fun ProvideAppDebugSettings(content: @Composable () -> Unit) {
+    // NoMaterialTheme: the app theme is where the Material theme is set up and read
     val colors = MaterialTheme.colors
     ProvideDebugSettings(
         theme = DebugTheme(
@@ -25,6 +27,7 @@ fun ProvideAppDebugSettings(content: @Composable () -> Unit) {
             outline = colors.onBackground.copy(alpha = 0.4f),
             error = colors.error,
             warning = colors.secondary,
+            // NoMaterialTheme: the app theme is where the Material theme is set up and read
             fontFamily = MaterialTheme.typography.body1.fontFamily ?: FontFamily.Default,
         ),
         content = content,

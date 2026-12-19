@@ -25,8 +25,8 @@ F-Droid.
 - **Navigation**: Navigation 3 (`androidx.navigation3`)
 - **Media**: CameraX (recording) + Media3 (ExoPlayer for playback, Transformer/Effect for export)
 - **Persistence**: AndroidX DataStore (preferences) for settings; plain files (via `Context.filesDir`) for videos; Room for saved recaps
-- **Shared library**: [`com.lukeneedham:common`](https://github.com/LukeNeedham/ci-workflows/tree/main/common) (logger, crash handler, Debug/Logs/Crashes pages), from the Maven repository at `https://lukeneedham.github.io/ci-workflows/maven` (added in `settings.gradle.kts`, version in `buildSrc/.../deps.kt`)
-- **Build**: Gradle Kotlin DSL, version catalog-style deps centralized in `buildSrc` (see below)
+- **Shared library**: [`com.lukeneedham:common`](https://github.com/LukeNeedham/ci-workflows/tree/main/common) (logger, crash handler, Debug/Logs/Crashes pages), from the Maven repository at `https://lukeneedham.github.io/ci-workflows/maven` (added in `settings.gradle.kts`, version in `gradle/libs.versions.toml`)
+- **Build**: Gradle Kotlin DSL, dependencies and plugins centralized in the version catalog `gradle/libs.versions.toml`, used as `libs.…` (see below)
 - **Min/Target/Compile SDK**: minSdk 23, targetSdk 35, compileSdk 36 (minSdk 23 and compileSdk 36 are required by the shared library)
 - **Java/Kotlin target**: Java 11, Kotlin 2.2.21, AGP 8.13.2, Gradle 8.14.3, KSP 2.2.21-2.0.4 (Kotlin 2.2 or newer is required by the shared library)
 
@@ -54,7 +54,7 @@ app/                         Android app module
   src/debug/res/              Debug-only resources (e.g. preview_video drawable for screenshots)
   src/test/                   JVM unit tests
   src/androidTest/            Instrumented tests
-buildSrc/                     Centralized dependency version catalog (deps.kt)
+gradle/libs.versions.toml     Version catalog: every dependency and plugin
 docs/                         Technical docs (Release process, Screenshots)
 metadata/                     F-Droid metadata (changelogs, screenshots, store listing)
 .github/workflows/            CI: build APK on PRs (shared workflows), attach as a GitHub Release asset
@@ -184,8 +184,8 @@ docs: `docs/using-the-library.md` there). The app has no logger of its own.
 
 - Debug builds use a checked-in `debug.keystore` (in repo root, referenced from `app/build.gradle.kts`)
   for consistent signing, and append `.dbg` to the application ID.
-- Dependency versions are centralized in `buildSrc/src/main/kotlin/deps.kt` (object `deps`) — add new
-  dependencies there rather than hardcoding versions in `app/build.gradle.kts`.
+- Dependency versions are centralized in `gradle/libs.versions.toml` (used as `libs.…`) — add new
+  dependencies and plugins there rather than hardcoding versions in `app/build.gradle.kts`.
 
 ## CI/CD
 
@@ -216,14 +216,23 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   subpackages, mirroring the calendar feature's structure.
 
 <!-- ci-workflows:begin (managed by LukeNeedham/ci-workflows, do not edit) -->
-- `.claude/skills/lukeneedham-conventions` and the callers `trigger_on_pull_request.yml`, `build_main.yml`, `delete_prereleases.yml`, `release.yml` in `.github/workflows/` are kept in sync from
+- `.claude/skills/` (`lukeneedham-conventions` and the optional ones, such as `networking-setup`) and the callers `trigger_on_pull_request.yml`, `build_main.yml`, `delete_prereleases.yml`, `release.yml` in `.github/workflows/` are kept in sync from
   `LukeNeedham/ci-workflows` by CI, which keeps one PR titled "Sync from ci-workflows" open when they
   differ. Do not edit them here and do not copy them by hand: change them in ci-workflows. The callers
   hold no settings: every app is built the same way (see `docs/app-config.md` there).
+- **Before writing or changing any code, read the `lukeneedham-conventions` skill** (invoke it with the Skill tool) and check the task against it, including a wishlist item: if the
+  task conflicts with it, stop and tell the user before building. A hook blocks edits of source files until the skill has been read in the session.
 - **Always give the user the AppHub link when work on this app completes.** As soon as a PR is open,
-  paste `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<repo name>/<PR number>)` into the chat
-  on a line of its own, never inside a sentence (CI posts the same link as a PR comment), and put the same
-  line at the very top of the PR description. Do not wait for the build and do not paste the APK link instead.
+  paste `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/videodiary/<PR number>)` into the chat
+  on a line of its own, never inside a sentence (CI puts the same link at the top of the PR description), and
+  do not write it into the description yourself. Do not wait for the build and do not paste the APK link instead.
+- **NEVER edit the PR description by hand, not even once, not even to add the AppHub link or the session link.** It is generated by CI
+  from `PRs/<branch>/pr.json` and the state of the build, and **every push and every build overwrites it whole**, so a hand edit is lost
+  and a waste of time. Do not use `gh pr create --body`, `gh pr edit` or the API to write it: open the PR with any short body.
+  Commit `PRs/<branch>/pr.json` (the branch name is the directory, `claude/fix` is `PRs/claude/fix/pr.json`) with the fields
+  `type` (always `llm`), `session` (the Claude Code session link, `https://claude.ai/code/session_...`, from the attribution instructions) and `description`
+  (what the PR does, in Markdown), and change the description by editing that file. CI fails the PR when it is missing or wrong
+  (`docs/pr-description.md` in `LukeNeedham/ci-workflows`).
 - **`README.md` is generated by CI from `readme.yml`**: never edit `README.md`, edit `readme.yml` (write it once
   from `docs/readme-template.yml` in `LukeNeedham/ci-workflows` if it is missing) and keep it accurate. Every app
   has a `LICENSE` file. The skill has the details.
@@ -232,6 +241,8 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
+- **The wishlist** is the directory `wishlist/`: one Markdown file per feature or change wanted in this app. When you
+  are asked to pick up a wishlist item, implement it and **delete its file in the same PR**. Do not add items unasked.
 - **The Stop hook's git warnings** ("unpushed commit(s)", or commits "Unverified" with a `github-actions[bot]` email):
   run `git fetch origin` and check again, and do nothing else. CI pushes commits of its own to a PR branch after you
   push (the README, the screenshots), so your local copy of the remote branch is out of date and Git thinks commits are local only. Never amend,

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.lukeneedham.videodiary.data.repository.CalendarRepository
+import com.lukeneedham.videodiary.data.repository.CurrentDateRepository
 import com.lukeneedham.videodiary.data.repository.VideoResolutionRepository
 import com.lukeneedham.videodiary.domain.model.Day
 import kotlinx.coroutines.CoroutineDispatcher
@@ -14,6 +15,7 @@ import java.time.YearMonth
 
 class DiaryDatePickerViewModel(
     private val calendarRepository: CalendarRepository,
+    private val currentDateRepository: CurrentDateRepository,
     private val videoResolutionRepository: VideoResolutionRepository,
     private val mainDispatcher: CoroutineDispatcher,
 ) {
@@ -26,7 +28,14 @@ class DiaryDatePickerViewModel(
     var videoAspectRatio by mutableStateOf<Float?>(null)
         private set
 
+    /** Today, which changes at midnight: days after it are not shown */
+    var today by mutableStateOf(currentDateRepository.today())
+        private set
+
     init {
+        scope.launch {
+            currentDateRepository.currentDate.collect { today = it }
+        }
         scope.launch {
             calendarRepository.allDays.collect { allDays ->
                 months = allDays

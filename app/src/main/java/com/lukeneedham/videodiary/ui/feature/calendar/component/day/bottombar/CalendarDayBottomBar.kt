@@ -50,6 +50,7 @@ private val YearFontSize = 10.sp
 fun CalendarDayBottomBar(
     videoPlayerController: VideoPlayerController,
     day: Day,
+    today: LocalDate,
     isEditable: Boolean,
     onMenuClick: () -> Unit,
     openDayPicker: () -> Unit,
@@ -77,6 +78,7 @@ fun CalendarDayBottomBar(
 
         CalendarDateDisplay(
             date = date,
+            today = today,
             onClick = openDayPicker,
             modifier = Modifier.align(Alignment.Center),
         )
@@ -182,10 +184,11 @@ private fun OverflowMenuItem(
 @Composable
 private fun CalendarDateDisplay(
     date: LocalDate,
+    today: LocalDate,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val showYear = date.year != LocalDate.now().year
+    val showYear = date.year != today.year
     val dayFontSize = if (showYear) DayFontSizeCompact else DayFontSizeLarge
     val monthFontSize = if (showYear) MonthFontSizeCompact else MonthFontSizeLarge
 
@@ -227,6 +230,7 @@ private fun Preview() {
         CalendarDayBottomBar(
             videoPlayerController = rememberVideoPlayerController(),
             day = MockDataCalendar.dayWithVideo,
+            today = MockDataCalendar.today,
             isEditable = false,
             onMenuClick = {},
             openDayPicker = {},
@@ -244,6 +248,7 @@ private fun PreviewEditableNoVideo() {
         CalendarDayBottomBar(
             videoPlayerController = rememberVideoPlayerController(),
             day = MockDataCalendar.dayWithoutVideo,
+            today = MockDataCalendar.today,
             isEditable = true,
             onMenuClick = {},
             openDayPicker = {},

@@ -107,6 +107,7 @@ fun DiaryDatePickerSheet(
             DiaryDatePicker(
                 initialFocusedDate = initialFocusedDate,
                 allMonths = viewModel.months,
+                today = viewModel.today,
                 videoAspectRatio = videoAspectRatio,
                 onDateSelected = { hideThen { onDateSelected(it) } },
                 minDate = minDate,

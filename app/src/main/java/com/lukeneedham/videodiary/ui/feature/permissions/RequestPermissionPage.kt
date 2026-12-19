@@ -23,7 +23,7 @@ fun RequestPermissionPage(
 
 @Preview
 @Composable
-internal fun PreviewRequestPermissionPage() {
+private fun Preview() {
     AppTheme {
         RequestPermissionPage(
             permission = RequiredPermissions.permissions.first(),

@@ -53,6 +53,8 @@ private const val MAX_WEEKS_PER_MONTH = 6
 fun DiaryDatePicker(
     initialFocusedDate: LocalDate,
     allMonths: List<List<Day>>,
+    /** Days after this are not shown */
+    today: LocalDate,
     videoAspectRatio: Float,
     onDateSelected: (LocalDate) -> Unit,
     onVisibleMonthChanged: (monthName: String, year: String) -> Unit,
@@ -103,6 +105,7 @@ fun DiaryDatePicker(
             MonthGrid(
                 month = YearMonth.from(months[page].first().date),
                 daysByDate = daysByDate,
+                today = today,
                 videoAspectRatio = videoAspectRatio,
                 onDateSelected = onDateSelected,
             )
@@ -135,10 +138,10 @@ private fun WeekdayHeader(modifier: Modifier = Modifier) {
 private fun MonthGrid(
     month: YearMonth,
     daysByDate: Map<LocalDate, Day>,
+    today: LocalDate,
     videoAspectRatio: Float,
     onDateSelected: (LocalDate) -> Unit,
 ) {
-    val today = LocalDate.now()
     // Weeks start on Monday
     val leadingDays = month.atDay(1).dayOfWeek.value - DayOfWeek.MONDAY.value
     val gridStart = month.atDay(1).minusDays(leadingDays.toLong())
@@ -207,6 +210,7 @@ private fun Preview() {
         DiaryDatePicker(
             initialFocusedDate = MockDataDiaryDatePicker.endDate,
             allMonths = MockDataDiaryDatePicker.months,
+            today = MockDataDiaryDatePicker.endDate,
             videoAspectRatio = MockDataDiaryDatePicker.videoAspectRatio,
             onDateSelected = {},
             onVisibleMonthChanged = { _, _ -> },

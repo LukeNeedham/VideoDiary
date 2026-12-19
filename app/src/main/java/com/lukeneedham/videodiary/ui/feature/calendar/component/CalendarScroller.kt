@@ -42,6 +42,7 @@ private const val EDGE_TAP_FRACTION = 0.25f
 @Composable
 fun CalendarScroller(
     days: List<Day>,
+    today: LocalDate,
     currentDayIndex: Int,
     allowEditPastDays: Boolean,
     onRecordVideoClick: (date: LocalDate) -> Unit,
@@ -131,7 +132,8 @@ fun CalendarScroller(
             CalendarDayBottomBar(
                 videoPlayerController = videoPlayerController,
                 day = currentDay,
-                isEditable = currentDay.isToday || allowEditPastDays,
+                today = today,
+                isEditable = currentDay.date == today || allowEditPastDays,
                 onMenuClick = onMenuClick,
                 openDayPicker = openDayPicker,
                 onRecordVideoClick = { onRecordVideoClick(currentDay.date) },
@@ -176,6 +178,7 @@ fun CalendarScroller(
                 val date = day.date
                 CalendarDayContent(
                     day = day,
+                    today = today,
                     videoAspectRatio = aspectRatio,
                     allowEditPastDays = allowEditPastDays,
                     onRecordVideoClick = {
@@ -211,6 +214,7 @@ private fun Preview() {
     AppTheme {
         CalendarScroller(
             days = MockDataCalendar.days,
+            today = MockDataCalendar.today,
             allowEditPastDays = false,
             onRecordVideoClick = {},
             onDeleteVideoClick = {},

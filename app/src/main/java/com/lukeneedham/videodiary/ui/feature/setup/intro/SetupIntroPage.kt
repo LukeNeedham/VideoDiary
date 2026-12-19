@@ -75,7 +75,7 @@ fun SetupIntroSlidePage(
 
 @Preview
 @Composable
-internal fun PreviewSetupIntroSlidePage() {
+private fun Preview() {
     AppTheme {
         SetupIntroSlidePage(
             slide = setupIntroSlides.first(),
