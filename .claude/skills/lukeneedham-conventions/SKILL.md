@@ -12,7 +12,7 @@ there. The same goes for the callers in `.github/workflows/`.
 The long guides are in that repo's `docs/`: `new-app.md` (read first when starting an app), `setup.md`,
 `app-config.md`, `app-icon.md`, `readme.md` (the README layout and `readme.yml`), `pages.md` (`XPage` and
 `XPageContent`), `app-shell.md` (`MainActivity`, `Root`, navigation), `networking.md` (Ktor/OkHttp, DTOs, the network log), `screenshots.md` (the README screenshots), `app-conventions.md`, `library.md`,
-`using-the-library.md`, `consuming-apps.md`, `wishlist.md` (the wishlist directory) and `create-app.md` (how a new app repo is created). If you can reach GitHub, read the relevant page; otherwise the rules
+`using-the-library.md`, `consuming-apps.md`, `wishlist.md` (the wishlist directory) and `create-app.md` (how a new app repo is created) and `hooks-and-checks.md` (the Claude Code hooks of the app and the checks they share with CI). If you can reach GitHub, read the relevant page; otherwise the rules
 below are enough.
 
 ## Project
@@ -51,6 +51,10 @@ below are enough.
   the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
   `docs/pr-description.md`): **never write or edit the PR description by hand**, it is overwritten on every push and build. Commit
   `PRs/<branch>/pr.json` (`session` link and `description`) instead.
+- **Claude Code hooks block some edits** (`.claude/hooks/`, synced): an edit of a source file until this skill has been read in the session; of a generated or
+  synced file (`README.md`, `docs/screenshots/`, `.claude/`, the callers) and a hand-written PR description; a `git push` without a valid `PRs/<branch>/pr.json`;
+  and a `.kt` edit that breaks a rule of the `conventions` job is reported at once. The message says what to do instead: do that, never work around the hook
+  (`docs/hooks-and-checks.md`).
 
 ## App icon
 - `app-icon.png` at the repo root is the icon for the app hub: a 512x512 circle on a transparent background.
