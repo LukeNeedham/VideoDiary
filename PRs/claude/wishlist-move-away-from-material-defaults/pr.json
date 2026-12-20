@@ -1,7 +1,7 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj234TYYkr7pnEE7WPzK",
-  "description": "Adds a wishlist item, `wishlist/move-away-from-material-defaults.md`: stop relying on the `MaterialTheme` defaults in VideoDiary, so that the `darkColors(...)` mapping in `AppTheme` and the `MaterialTheme` wrapper can be deleted. For now the wrapper stays and nothing in the code changes. The same goal is in the wishlist of ci-workflows for every app.\n\nThe look should not change. The Kotlin was not compiled here, so the build on CI is the test.",
+  "description": "Adds a wishlist item, `wishlist/move-away-from-material-defaults.md`: stop relying on the `MaterialTheme` defaults in VideoDiary, so that the `darkColors(...)` mapping in `AppTheme` and the `MaterialTheme` wrapper can be deleted. The item says explicitly to delete the inline `darkColors(...)` mapping that converts the app's colours into Material colours (the equivalent of a `toMaterial` function). For now the wrapper stays and nothing in the code changes. The same goal is in the wishlist of ci-workflows for every app.\n\nThe look should not change. The Kotlin was not compiled here, so the build on CI is the test.",
   "testing": [
     "This PR only adds a wishlist file, so there is nothing to install: read `wishlist/move-away-from-material-defaults.md` and check that it says what is wanted and why."
   ]
