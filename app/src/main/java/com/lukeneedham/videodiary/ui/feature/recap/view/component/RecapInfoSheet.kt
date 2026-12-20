@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.domain.util.date.StandardDateTimeFormatter
 import com.lukeneedham.videodiary.ui.feature.recap.create.component.RecapThumbnailRow
@@ -50,7 +51,6 @@ import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetDefaults
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetLayout
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -99,13 +99,13 @@ fun RecapInfoSheet(
             Text(
                 text = "${startDate.format(dateFormatter)} - ${endDate.format(dateFormatter)}",
                 color = Color.White.copy(alpha = 0.8f),
-                fontSize = Typography.Size.small,
+                fontSize = 18.sp,
             )
 
             Text(
                 text = "${thumbnails.size} ${if (thumbnails.size == 1) "video" else "videos"}",
                 color = Color.White,
-                fontSize = Typography.Size.small,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             RecapThumbnailRow(
@@ -131,7 +131,7 @@ private fun EditableName(
     val focusRequester = remember { FocusRequester() }
     val textStyle = TextStyle(
         color = Color.White,
-        fontSize = Typography.Size.big,
+        fontSize = 22.sp,
         fontWeight = FontWeight.Bold,
     )
 

@@ -28,12 +28,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.domain.model.SavedRecap
 import com.lukeneedham.videodiary.domain.util.date.StandardDateTimeFormatter
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
-import com.lukeneedham.videodiary.ui.theme.Typography
 import java.io.File
 
 private val ThumbnailWidth = 40.dp
@@ -66,7 +66,7 @@ fun SavedRecapItem(
                 Text(
                     text = recap.name,
                     color = Color.White,
-                    fontSize = Typography.Size.medium,
+                    fontSize = 16.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -76,7 +76,7 @@ fun SavedRecapItem(
                 Text(
                     text = "$start to $end · $dayVideoCount videos",
                     color = Color.White.copy(alpha = 0.6f),
-                    fontSize = Typography.Size.extraSmall,
+                    fontSize = 14.sp,
                 )
             }
 

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.domain.model.SavedRecap
 import com.lukeneedham.videodiary.ui.feature.common.DeleteConfirmDialog
@@ -34,7 +35,6 @@ import com.lukeneedham.videodiary.ui.feature.common.toolbar.ToolbarPageLayout
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 import java.io.File
 import java.time.LocalDate
 
@@ -67,7 +67,7 @@ internal fun RecapHubPageContent(
                 Text(
                     text = "Saved recaps",
                     color = Color.White.copy(alpha = 0.6f),
-                    fontSize = Typography.Size.extraSmall,
+                    fontSize = 14.sp,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
@@ -77,7 +77,7 @@ internal fun RecapHubPageContent(
                     Text(
                         text = "No saved recaps yet. Open a recap above and save it to keep it here.",
                         color = Color.White.copy(alpha = 0.4f),
-                        fontSize = Typography.Size.extraSmall,
+                        fontSize = 14.sp,
                     )
                 }
             } else {

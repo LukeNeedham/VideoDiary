@@ -12,9 +12,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 fun RecapCreateEmpty() {
@@ -27,7 +27,7 @@ fun RecapCreateEmpty() {
         Text(
             textAlign = TextAlign.Center,
             color = Color.White.copy(alpha = 0.7f),
-            fontSize = Typography.Size.medium,
+            fontSize = 16.sp,
             text = "There are no videos in your diary! Come back to create a recap once you have some recordings."
         )
     }

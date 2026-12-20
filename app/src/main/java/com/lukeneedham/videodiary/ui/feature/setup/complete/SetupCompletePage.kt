@@ -21,10 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.theme.AccentAccept
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 /** The final page of the onboarding flow, shown right before the user enters the app. */
 @Composable
@@ -57,7 +57,7 @@ fun SetupCompletePage() {
             text = "You're all set!",
             color = Color.Black,
             fontWeight = FontWeight.Bold,
-            fontSize = Typography.Size.big,
+            fontSize = 22.sp,
             textAlign = TextAlign.Center,
         )
 

@@ -21,8 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 /** One slide of the onboarding intro, as a single page within the wider onboarding pager. */
 @Composable
@@ -57,7 +57,7 @@ fun SetupIntroSlidePage(
             text = slide.title,
             color = Color.Black,
             fontWeight = FontWeight.Bold,
-            fontSize = Typography.Size.big,
+            fontSize = 22.sp,
             textAlign = TextAlign.Center,
         )
 

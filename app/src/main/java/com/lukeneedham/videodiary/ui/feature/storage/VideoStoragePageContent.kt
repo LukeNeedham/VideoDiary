@@ -41,7 +41,6 @@ import com.lukeneedham.videodiary.ui.theme.AccentRecord
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppSurface
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 internal fun VideoStoragePageContent(
@@ -66,13 +65,13 @@ internal fun VideoStoragePageContent(
             Text(
                 text = "Video storage",
                 color = Color.White,
-                fontSize = Typography.Size.big,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 text = "Changing the location moves your existing diary videos",
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = Typography.Size.extraSmall,
+                fontSize = 14.sp,
                 modifier = Modifier.padding(top = 4.dp),
             )
 
@@ -117,7 +116,7 @@ internal fun VideoStoragePageContent(
                     Text(
                         text = "Moving videos…",
                         color = Color.White,
-                        fontSize = Typography.Size.medium,
+                        fontSize = 16.sp,
                     )
                 }
             }
@@ -137,7 +136,7 @@ private fun Section(
     Text(
         text = title.uppercase(),
         color = Color.White.copy(alpha = 0.5f),
-        fontSize = Typography.Size.extraSmall,
+        fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 1.sp,
         modifier = Modifier.padding(top = 28.dp, bottom = 8.dp, start = 4.dp),
@@ -200,14 +199,14 @@ private fun StorageOptionRow(
             Text(
                 text = title,
                 color = Color.White.copy(alpha = contentAlpha),
-                fontSize = Typography.Size.medium,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = description,
                 color = Color.White.copy(alpha = 0.6f * contentAlpha),
-                fontSize = Typography.Size.extraSmall,
+                fontSize = 14.sp,
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
@@ -249,7 +248,7 @@ private fun Notice(
         Text(
             text = text,
             color = Color.White,
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
             modifier = Modifier.weight(1f),
         )
     }

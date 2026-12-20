@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.feature.common.toolbar.FlatIconButton
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 // The minimum interactive size
 private val ButtonSize = 48.dp
@@ -65,7 +65,7 @@ fun RecapViewBottomBar(
             text = name,
             color = Color.White,
             textAlign = TextAlign.Center,
-            fontSize = Typography.Size.medium,
+            fontSize = 16.sp,
             modifier = Modifier
                 .weight(1f)
                 .clickable(onClick = onInfoClick)

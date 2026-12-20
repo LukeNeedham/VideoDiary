@@ -13,13 +13,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.domain.util.date.StandardDateTimeFormatter
 import com.lukeneedham.videodiary.ui.feature.recap.create.MockDataRecapCreateCustom
 import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.GlassBorder
-import com.lukeneedham.videodiary.ui.theme.Typography
 import java.time.LocalDate
 
 @Composable
@@ -41,12 +41,12 @@ fun RecapDatePicker(
         Text(
             text = label.uppercase(),
             color = AccentHighlight,
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
         )
         Text(
             text = date.format(StandardDateTimeFormatter.dateLong),
             color = Color.White,
-            fontSize = Typography.Size.small,
+            fontSize = 18.sp,
         )
     }
 }

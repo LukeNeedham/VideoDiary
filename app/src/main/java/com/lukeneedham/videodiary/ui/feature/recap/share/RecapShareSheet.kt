@@ -26,12 +26,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.feature.common.Button
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetDefaults
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetLayout
 import com.lukeneedham.videodiary.ui.feature.recap.share.model.RecapShareState
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 import kotlinx.coroutines.launch
 
 // Big enough for the tallest state's content (SelectingOptions) - every state's content area
@@ -85,7 +85,7 @@ fun RecapShareSheet(
                                 Text(
                                     text = "Share recap",
                                     color = Color.White,
-                                    fontSize = Typography.Size.big,
+                                    fontSize = 22.sp,
                                     textAlign = TextAlign.Center,
                                 )
 
@@ -105,7 +105,7 @@ fun RecapShareSheet(
                                     Text(
                                         text = "Date stamp on each clip",
                                         color = Color.White,
-                                        fontSize = Typography.Size.extraSmall,
+                                        fontSize = 14.sp,
                                     )
                                 }
 
@@ -124,7 +124,7 @@ fun RecapShareSheet(
                                 Text(
                                     text = "Preparing your recap...",
                                     color = Color.White,
-                                    fontSize = Typography.Size.medium,
+                                    fontSize = 16.sp,
                                     textAlign = TextAlign.Center,
                                 )
 
@@ -149,7 +149,7 @@ fun RecapShareSheet(
                                 Text(
                                     text = "Your recap is ready to share",
                                     color = Color.White,
-                                    fontSize = Typography.Size.medium,
+                                    fontSize = 16.sp,
                                     textAlign = TextAlign.Center,
                                 )
 

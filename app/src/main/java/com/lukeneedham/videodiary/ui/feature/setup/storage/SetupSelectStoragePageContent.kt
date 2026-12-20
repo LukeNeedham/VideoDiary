@@ -18,13 +18,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.domain.model.VideoStorageLocation
 import com.lukeneedham.videodiary.ui.feature.common.SingleOptionSelector
 import com.lukeneedham.videodiary.ui.feature.setup.SetupStepHeader
 import com.lukeneedham.videodiary.ui.theme.AccentRecord
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 internal fun SetupSelectStoragePageContent(
@@ -88,7 +88,7 @@ internal fun SetupSelectStoragePageContent(
                 Text(
                     text = explanation,
                     color = Color.Gray,
-                    fontSize = Typography.Size.extraSmall,
+                    fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                 )
 
@@ -97,7 +97,7 @@ internal fun SetupSelectStoragePageContent(
                     Text(
                         text = error,
                         color = AccentRecord,
-                        fontSize = Typography.Size.extraSmall,
+                        fontSize = 14.sp,
                         textAlign = TextAlign.Center,
                     )
                 }

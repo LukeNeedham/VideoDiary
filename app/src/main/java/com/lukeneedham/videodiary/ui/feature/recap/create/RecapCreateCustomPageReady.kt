@@ -38,7 +38,6 @@ import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.theme.AppSurface
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 import java.time.LocalDate
 
 @Composable
@@ -75,13 +74,13 @@ fun RecapCreateCustomPageReady(
                         Text(
                             text = "Custom recap",
                             color = Color.White,
-                            fontSize = Typography.Size.big,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
                             text = "Choose the dates to include and name your recap",
                             color = Color.White.copy(alpha = 0.6f),
-                            fontSize = Typography.Size.extraSmall,
+                            fontSize = 14.sp,
                         )
                     }
 
@@ -99,7 +98,7 @@ fun RecapCreateCustomPageReady(
                             Text(
                                 text = "→",
                                 color = Color.White.copy(alpha = 0.6f),
-                                fontSize = Typography.Size.big,
+                                fontSize = 22.sp,
                             )
                             RecapDatePicker(
                                 label = "To",
@@ -145,7 +144,7 @@ fun RecapCreateCustomPageReady(
                                 Text(
                                     text = "None",
                                     color = Color.White.copy(alpha = 0.6f),
-                                    fontSize = Typography.Size.extraSmall,
+                                    fontSize = 14.sp,
                                 )
                             } else {
                                 RecapThumbnailRow(thumbnails = selectedDayThumbnails)
@@ -191,7 +190,7 @@ private fun RecapSection(
         Text(
             text = title,
             color = Color.White,
-            fontSize = Typography.Size.medium,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
         )
         content()

@@ -41,7 +41,6 @@ import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppSurface
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 internal fun AppDebugPageContent(
@@ -72,13 +71,13 @@ internal fun AppDebugPageContent(
             Text(
                 text = "Debug",
                 color = Color.White,
-                fontSize = Typography.Size.big,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 text = "Developer tools, only available in debug builds",
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = Typography.Size.extraSmall,
+                fontSize = 14.sp,
                 modifier = Modifier.padding(top = 4.dp),
             )
 
@@ -170,7 +169,7 @@ private fun Section(
     Text(
         text = title.uppercase(),
         color = Color.White.copy(alpha = 0.5f),
-        fontSize = Typography.Size.extraSmall,
+        fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 1.sp,
         modifier = Modifier.padding(top = 28.dp, bottom = 8.dp, start = 4.dp),
@@ -289,14 +288,14 @@ private fun DebugRow(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = Typography.Size.medium,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = description,
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = Typography.Size.extraSmall,
+                fontSize = 14.sp,
             )
         }
         Spacer(modifier = Modifier.width(8.dp))

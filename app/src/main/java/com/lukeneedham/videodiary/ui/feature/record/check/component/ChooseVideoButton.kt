@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.feature.common.glass.GlassSurface
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.GlassFillStrong
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 /**
  * A two-line "glass" button used to pick which of the two compared videos to keep: a small
@@ -49,7 +48,7 @@ fun ChooseVideoButton(
                 text = label,
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
-                fontSize = Typography.Size.big,
+                fontSize = 22.sp,
             )
         }
     }
