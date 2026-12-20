@@ -1,5 +1,8 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj26hX4fY5zh62JJZxhg",
-  "description": "**Superseded by #92, #93, #94 and #95**, which split this change into four reviewable steps (previews and theme; pages, ViewModels and sheets; events as a `Channel`; the permission check on resume). This PR has the same tree as #95, the tip of that stack, with `main` merged in, so it passes the conventions checks of ci-workflows. It can be closed once the four are in, or merged instead of them if one PR is preferred.\n\nIt brings the app in line with the page, ViewModel, UiState, sheet and preview rules of ci-workflows (`docs/lint.md` there). The checks of `main` reported 94 violations on the app before this; they report none on this PR.\n\nNot run on a device. The PR's own list of things to check on a device (setup flow, a revoked permission, recap view, the date picker sheet) is in #93 and #95."
+  "description": "**Superseded by #92, #93, #94 and #95**, which split this change into four reviewable steps (previews and theme; pages, ViewModels and sheets; events as a `Channel`; the permission check on resume). This PR has the same tree as #95, the tip of that stack, with `main` merged in, so it passes the conventions checks of ci-workflows. It can be closed once the four are in, or merged instead of them if one PR is preferred.\n\nIt brings the app in line with the page, ViewModel, UiState, sheet and preview rules of ci-workflows (`docs/lint.md` there). The checks of `main` reported 94 violations on the app before this; they report none on this PR.\n\nNot run on a device. The PR's own list of things to check on a device (setup flow, a revoked permission, recap view, the date picker sheet) is in #93 and #95.",
+  "testing": [
+    "Nothing to test in this PR: it is superseded by #92, #93, #94 and #95 and has the same code as #95. Test those instead."
+  ]
 }
