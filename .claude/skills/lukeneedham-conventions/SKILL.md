@@ -172,10 +172,11 @@ below are enough.
 - **Own `AppTheme`**, a hand-made composition local holding colours and typefaces. Never read `MaterialTheme`
   in the app; always `AppTheme.current`. No fixed text-style scale: set font size and line height inline in
   the composable, take only the typeface from the theme. The theme is one class (`AppThemeValues`) behind one composition
-  local, and **its colours are named for their use** (`card`, `border`, `textPrimary`, `accent`, `failed`), never for a Material slot
+  local, **grouped**: the colours are in its `colors` (`AppTheme.current.colors.border`, nested class `AppThemeValues.Colors`), the typefaces are in `typefaces` (`AppTheme.current.typefaces.body`, nested class `AppThemeValues.Typefaces`, fields named for their use: `body`, `title`, `poem`; one field when there is one typeface). Only the colours differ between light and dark: `LightColors.kt` / `DarkColors.kt` are instances of `AppThemeValues.Colors`, and the typefaces are built once in `AppTheme` (never a `LightAppThemeValues` and `DarkAppThemeValues`).
+  **Its colours are named for their use** (`card`, `border`, `textPrimary`, `accent`, `failed`), never for a Material slot
   (`primary`, `onPrimary`, `surface`, `onSurface`, `outline`, `error`): add a name for a new meaning, even if the value repeats another's.
 - **One composable per file with its `@Preview`** (fake `UiState`, wrapped in `AppTheme`), and a preview for
-  every composable; trivial ones can sit next to their parent and skip both.
+  every composable; trivial ones can sit next to their parent and skip both. With several previews in a file, one `private` helper of the file may wrap the content in `AppTheme` and each preview call it, instead of repeating the wrapper.
 - **Previews:** a preview is a `private fun Preview()` in the file of its composable; with several in a file, the main
   one is `Preview` and the others `Preview` plus a differentiator (`PreviewEmpty`, `PreviewLoading`). (The `screenshot`
   package is the exception: `XScreenshot`, unique across the package.)
