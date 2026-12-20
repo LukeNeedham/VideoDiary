@@ -26,9 +26,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetLayout
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 private const val GRID_COLUMNS = 3
 
@@ -101,14 +101,14 @@ private fun RowScope.HubSwitcherItem(
         Text(
             text = hub.title,
             color = contentColor,
-            fontSize = Typography.Size.small,
+            fontSize = 18.sp,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = hub.description,
             color = contentColor.copy(alpha = 0.7f),
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center,
         )
     }

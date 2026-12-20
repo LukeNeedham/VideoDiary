@@ -16,10 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.theme.AccentRecord
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.GlassFill
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 fun RecordingCountdownButton(
@@ -38,7 +38,7 @@ fun RecordingCountdownButton(
         Text(
             text = remainingText,
             color = Color.White,
-            fontSize = Typography.Size.big,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
         )
     }

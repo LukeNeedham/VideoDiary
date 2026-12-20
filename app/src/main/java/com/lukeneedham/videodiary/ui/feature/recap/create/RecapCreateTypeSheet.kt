@@ -27,11 +27,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetDefaults
 import com.lukeneedham.videodiary.ui.feature.common.sheet.SheetLayout
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 import kotlinx.coroutines.launch
 
 private const val GRID_COLUMNS = 2
@@ -84,13 +84,13 @@ fun RecapCreateTypeSheet(
                     Text(
                         text = "Create a recap",
                         color = Color.White,
-                        fontSize = Typography.Size.medium,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "Combine your daily videos into a single video. Choose the period to include.",
                         color = Color.White.copy(alpha = 0.7f),
-                        fontSize = Typography.Size.extraSmall,
+                        fontSize = 14.sp,
                     )
                 }
                 RecapCreateType.entries.chunked(GRID_COLUMNS).forEach { rowTypes ->
@@ -142,14 +142,14 @@ private fun RowScope.RecapCreateTypeItem(
         Text(
             text = type.title,
             color = Color.White,
-            fontSize = Typography.Size.medium,
+            fontSize = 16.sp,
             textAlign = TextAlign.Start,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = type.description,
             color = Color.White.copy(alpha = 0.6f),
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
             textAlign = TextAlign.Start,
         )
     }

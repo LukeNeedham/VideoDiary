@@ -6,10 +6,14 @@ import androidx.compose.ui.graphics.Color
 internal val DarkColors = AppThemeValues.Colors(
     background = AppBackground,
     card = AppSurface,
-    textPrimary = Color.White,
-    onAccent = Color.Black,
-    accent = AccentHighlight,
-    onAccept = Color.Black,
-    accept = AccentAccept,
-    error = Color(0xFFCF6679),
+    text = Color.White,
+    accent = AppThemeValues.Colors.Accent(
+        text = Color.Black,
+        background = AccentHighlight,
+    ),
+    accept = AppThemeValues.Colors.Accept(
+        text = Color.Black,
+        background = AccentAccept,
+    ),
+    failed = Color(0xFFCF6679),
 )

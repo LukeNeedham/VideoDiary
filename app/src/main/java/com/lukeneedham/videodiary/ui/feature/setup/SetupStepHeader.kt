@@ -21,10 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 /**
  * Icon badge + title (+ optional description), shared across the setup steps that follow
@@ -66,7 +66,7 @@ fun SetupStepHeader(
             text = title,
             color = Color.Black,
             fontWeight = FontWeight.Bold,
-            fontSize = Typography.Size.big,
+            fontSize = 22.sp,
             textAlign = TextAlign.Center,
         )
 

@@ -24,13 +24,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.permissions.RequiredPermission
 import com.lukeneedham.videodiary.ui.permissions.RequiredPermissions
 import com.lukeneedham.videodiary.ui.theme.AccentAccept
 import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 internal fun iconFor(permission: RequiredPermission): Int = when (permission.permission) {
     Manifest.permission.CAMERA -> R.drawable.camera
@@ -74,7 +74,7 @@ internal fun RequestPermissionSlideContent(
             text = permission.displayName,
             color = Color.Black,
             fontWeight = FontWeight.Bold,
-            fontSize = Typography.Size.big,
+            fontSize = 22.sp,
             textAlign = TextAlign.Center,
         )
 

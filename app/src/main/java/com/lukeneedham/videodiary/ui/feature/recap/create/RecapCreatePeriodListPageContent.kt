@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.feature.common.toolbar.SubpageToolbar
 import com.lukeneedham.videodiary.ui.feature.common.toolbar.ToolbarPageLayout
 import com.lukeneedham.videodiary.ui.feature.recap.model.RecapPeriodOption
@@ -34,7 +35,6 @@ import com.lukeneedham.videodiary.ui.feature.recap.model.RecapPeriodType
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 import java.time.LocalDate
 
 @Composable
@@ -51,7 +51,10 @@ internal fun RecapCreatePeriodListPageContent(
     ) {
         if (!isLoaded) {
             Box(modifier = Modifier.fillMaxSize().background(AppBackground)) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                CircularProgressIndicator(
+                    color = AppTheme.current.colors.accent.background,
+                    modifier = Modifier.align(Alignment.Center),
+                )
             }
         } else if (options.isEmpty()) {
             NoPeriodsYet(periodType = periodType)
@@ -104,7 +107,7 @@ private fun NoPeriodsYet(periodType: RecapPeriodType) {
             Text(
                 text = "No completed ${periodName}s yet",
                 color = Color.White,
-                fontSize = Typography.Size.medium,
+                fontSize = 16.sp,
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -112,7 +115,7 @@ private fun NoPeriodsYet(periodType: RecapPeriodType) {
                 text = "A $periodName only shows up here once it's fully over, so you'll see " +
                     "your first one after $whenClause.",
                 color = Color.White.copy(alpha = 0.6f),
-                fontSize = Typography.Size.extraSmall,
+                fontSize = 14.sp,
                 textAlign = TextAlign.Center,
             )
         }
@@ -139,7 +142,7 @@ private fun RecapPeriodOptionCard(
         Text(
             text = option.label,
             color = Color.White,
-            fontSize = Typography.Size.medium,
+            fontSize = 16.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -147,7 +150,7 @@ private fun RecapPeriodOptionCard(
         Text(
             text = option.dateRangeText,
             color = Color.White.copy(alpha = 0.6f),
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -156,7 +159,7 @@ private fun RecapPeriodOptionCard(
         Text(
             text = videoCountText,
             color = Color.White.copy(alpha = 0.6f),
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

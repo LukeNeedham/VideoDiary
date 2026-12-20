@@ -65,7 +65,7 @@ fun Root(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            CircularProgressIndicator()
+                            CircularProgressIndicator(color = AppTheme.current.colors.accent.background)
                         }
                     }
 

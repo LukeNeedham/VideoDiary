@@ -24,13 +24,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.feature.common.Button
 import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 internal fun SdCardMissingPageContent(
@@ -63,7 +63,7 @@ internal fun SdCardMissingPageContent(
         Text(
             text = "Whoa there!",
             color = Color.White,
-            fontSize = Typography.Size.big,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
@@ -73,7 +73,7 @@ internal fun SdCardMissingPageContent(
                 "Your diary videos are stored on it, so the app will open again as soon as " +
                 "the card is back.",
             color = Color.White.copy(alpha = 0.6f),
-            fontSize = Typography.Size.medium,
+            fontSize = 16.sp,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(24.dp))
@@ -81,7 +81,7 @@ internal fun SdCardMissingPageContent(
             text = "Lost your card? You can start over by clearing this app's data in " +
                 "Android settings.",
             color = Color.White.copy(alpha = 0.4f),
-            fontSize = Typography.Size.extraSmall,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center,
         )
         if (canMockReinsert) {

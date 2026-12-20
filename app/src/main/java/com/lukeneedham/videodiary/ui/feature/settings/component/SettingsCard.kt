@@ -20,10 +20,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 /** A clickable settings card showing an icon and a name. */
 @Composable
@@ -52,7 +52,7 @@ fun SettingsCard(
         Text(
             text = title,
             color = Color.White,
-            fontSize = Typography.Size.small,
+            fontSize = 18.sp,
         )
     }
 }

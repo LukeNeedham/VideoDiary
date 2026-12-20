@@ -24,16 +24,16 @@ fun AppTheme(
         @Suppress("NoMaterialTheme")
         MaterialTheme(
             colors = darkColors(
-                primary = colors.accent,
-                primaryVariant = colors.accent,
-                secondary = colors.accept,
+                primary = colors.accent.background,
+                primaryVariant = colors.accent.background,
+                secondary = colors.accept.background,
                 background = colors.background,
                 surface = colors.card,
-                error = colors.error,
-                onPrimary = colors.onAccent,
-                onSecondary = colors.onAccept,
-                onBackground = colors.textPrimary,
-                onSurface = colors.textPrimary,
+                error = colors.failed,
+                onPrimary = colors.accent.text,
+                onSecondary = colors.accept.text,
+                onBackground = colors.text,
+                onSurface = colors.text,
             ),
             content = content,
         )

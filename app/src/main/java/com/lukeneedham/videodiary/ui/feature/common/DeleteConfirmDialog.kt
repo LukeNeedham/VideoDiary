@@ -59,7 +59,7 @@ fun DeleteConfirmDialog(
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(modifier = Modifier.height(20.dp))
-            Text(text = title)
+            Text(text = title, color = Color.Black)
             Spacer(modifier = Modifier.height(20.dp))
             Row {
                 Spacer(modifier = Modifier.weight(1f))

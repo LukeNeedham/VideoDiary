@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.R
 import com.lukeneedham.videodiary.domain.model.Video
 import com.lukeneedham.videodiary.ui.feature.common.glass.GlassButton
@@ -31,7 +32,6 @@ import com.lukeneedham.videodiary.ui.feature.record.check.component.CheckVideoTi
 import com.lukeneedham.videodiary.ui.feature.record.check.component.ChooseVideoButton
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.GlassFillStrong
-import com.lukeneedham.videodiary.ui.theme.Typography
 
 @Composable
 internal fun CheckVideoPageContent(
@@ -98,7 +98,7 @@ internal fun CheckVideoPageContent(
             Text(
                 text = "Choose the video to keep",
                 color = Color.White,
-                fontSize = Typography.Size.medium,
+                fontSize = 16.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
