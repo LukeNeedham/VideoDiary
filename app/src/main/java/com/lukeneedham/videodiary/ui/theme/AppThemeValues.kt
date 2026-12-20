@@ -14,17 +14,27 @@ data class AppThemeValues(
         val background: Color,
         /** Cards, sheets and other raised panels. */
         val card: Color,
-        val textPrimary: Color,
-        /** Text and icons on the accent colour. */
-        val onAccent: Color,
-        /** Highlights and the main action. */
-        val accent: Color,
-        /** Text on the accept colour. */
-        val onAccept: Color,
-        /** Accepting a recording or confirming. */
-        val accept: Color,
-        val error: Color,
-    )
+        val text: Color,
+        val accent: Accent,
+        val accept: Accept,
+        val failed: Color,
+    ) {
+        @Immutable
+        data class Accent(
+            /** Text and icons on the accent colour. */
+            val text: Color,
+            /** Highlights and the main action. */
+            val background: Color,
+        )
+
+        @Immutable
+        data class Accept(
+            /** Text on the accept colour. */
+            val text: Color,
+            /** Accepting a recording or confirming. */
+            val background: Color,
+        )
+    }
 
     /** Each typeface is named for what it is used for. */
     data class Typefaces(

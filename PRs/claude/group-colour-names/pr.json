@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj234TYYkr7pnEE7WPzK",
+  "description": "Groups the colours of the app theme that belong together, as the Theme convention of ci-workflows asks (`docs/app-conventions.md`, *Theme*, see ci-workflows PR #118): as soon as two colours share a name prefix or are used for the same component, they are a nested group. Only names and nesting change, no value does.\n\n- `textPrimary` is `text` (the only text colour, so it stays flat); `accent` and `onAccent` are `accent.background` and `accent.text`; `accept` and `onAccept` are `accept.background` and `accept.text`; `error`, a Material slot name, is `failed`. `background` and `card` stay flat.\n- The groups are nested classes of `AppThemeValues.Colors` (`Accent`, `Accept`), built in `DarkColors.kt` (the app has one look). `AppTheme` maps them to the Material colours its components read.\n\nThe look should not change. The Kotlin was not compiled here, so the build on CI is the test.",
+  "testing": [
+    "Open the camera and the clip list and check that the background, the cards and the text look as before.",
+    "Record a clip, then accept it, and check that the record and accept buttons keep their colours and their text is readable.",
+    "Trigger an error (for example deny a permission) and check that the error colour is unchanged.",
+    "Open the debug pages and check that their colours still match the app."
+  ]
+}

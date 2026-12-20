@@ -6,14 +6,14 @@ import com.lukeneedham.common.ui.ProvideDebugSettings
 
 internal fun AppThemeValues.toDebugTheme() = DebugTheme(
     background = colors.background,
-    onBackground = colors.textPrimary,
+    onBackground = colors.text,
     surface = colors.card,
-    onSurface = colors.textPrimary,
-    primary = colors.accent,
-    onPrimary = colors.onAccent,
-    outline = colors.textPrimary.copy(alpha = 0.4f),
-    error = colors.error,
-    warning = colors.accept,
+    onSurface = colors.text,
+    primary = colors.accent.background,
+    onPrimary = colors.accent.text,
+    outline = colors.text.copy(alpha = 0.4f),
+    error = colors.failed,
+    warning = colors.accept.background,
     fontFamily = typefaces.body,
 )
 
