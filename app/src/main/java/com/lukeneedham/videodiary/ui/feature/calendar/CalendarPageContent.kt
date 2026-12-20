@@ -89,6 +89,7 @@ internal fun CalendarPageContent(
                 modifier = Modifier.fillMaxSize()
             ) {
                 CircularProgressIndicator(
+                    color = AppTheme.current.colors.accent.background,
                     modifier = Modifier.size(50.dp)
                 )
             }

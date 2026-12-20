@@ -51,7 +51,10 @@ internal fun RecapCreatePeriodListPageContent(
     ) {
         if (!isLoaded) {
             Box(modifier = Modifier.fillMaxSize().background(AppBackground)) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                CircularProgressIndicator(
+                    color = AppTheme.current.colors.accent.background,
+                    modifier = Modifier.align(Alignment.Center),
+                )
             }
         } else if (options.isEmpty()) {
             NoPeriodsYet(periodType = periodType)

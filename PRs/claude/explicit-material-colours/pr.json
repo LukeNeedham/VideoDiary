@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj234TYYkr7pnEE7WPzK",
+  "description": "Gives the Material components that were still reading their colours from the `MaterialTheme` wrapper their colours explicitly, as the Theme convention of ci-workflows asks (`docs/app-conventions.md`, *Theme*: a Material component is given its colours from the app theme and must not fall back to `MaterialTheme` defaults). This PR is stacked on #124 (the grouped colour names) and targets its branch.\n\nBefore: the three `CircularProgressIndicator`s (calendar, recap period list, loading screen) took Material's primary colour, the text of the overflow menu items took the menu surface's content colour, and the title of the delete-confirm dialog took the default content colour, which is black in a bare `Dialog`.\n\n- The three progress indicators pass `colors.accent.background`, the colour the wrapper gave them as `primary`.\n- The overflow menu item text passes `colors.text`, the wrapper's `onSurface`.\n- The delete-confirm title passes `Color.Black`, the colour it had, like the buttons next to it.\n\nThe colours are the ones the components had, so the look should not change. What is still on defaults, and why: the `DropdownMenu` and its item and the `IconButton` have no colour parameter in Material 2, and the placeholder `Text` of a preview in `ToolbarPageLayout` is left so that the preview image does not change. The `MaterialTheme` wrapper in `AppTheme` stays: it also supplies the ripple, the text selection colours and the default text style, which are not set anywhere else. The Kotlin was not compiled here, so the build on CI is the test.",
+  "testing": [
+    "Open the calendar, the recap period list and the app start (loading) and check that the progress indicator is the same accent colour as before.",
+    "Open a day in the calendar, open the overflow menu (the three dots) and check that the menu items' text is readable and unchanged.",
+    "Delete a clip and check that the confirm dialog's title is dark on the white dialog, as before."
+  ]
+}
