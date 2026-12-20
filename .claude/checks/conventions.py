@@ -22,7 +22,7 @@ for a whole app, `check(root, only=file)` for one file. The CI job (scripts/chec
                      `list.shuffled()`, `UUID.randomUUID()`): a seeded `Random(3)` is fine, as the preview then renders the same every time
 
 - preview-naming    a `@Preview` is `private fun Preview()` (`PreviewEmpty`... for more); in the `screenshot` package `private fun XScreenshot()`
-- preview-app-theme  a `@Preview` is wrapped in `AppTheme`
+- preview-app-theme  a `@Preview` is wrapped in `AppTheme`, or calls a `private` helper of its file that is
 - no-material-theme  `MaterialTheme` is never read: `AppTheme.current`
 
 A declaration can be exempted from `acronym-naming` with `@Suppress("AcronymNaming")` on its line or the one before, a clock
@@ -445,11 +445,26 @@ SCREENSHOT_NAME = re.compile(r"[A-Z]\w*Screenshot")
 MATERIAL_THEME = re.compile(r"\bMaterialTheme\b")
 
 
+def themed_helpers(clean, preview_starts):
+    """The names of the `private` composables of the sanitized file [clean] that are not previews and whose body uses `AppTheme`: a
+    preview that calls one of them is wrapped in `AppTheme` (one level, in the same file; a public helper does not count)."""
+    names = set()
+    for start, end, declaration in function_bodies(clean, COMPOSABLE_FUN):
+        header = clean[declaration:start]
+        name = re.search(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)", header)
+        if start in preview_starts or not name or not re.search(r"\bprivate\b", header) or not re.search(r"\bAppTheme\b", clean[start:end]):
+            continue
+        names.add(name.group(1))
+    return names
+
+
 def preview_rules(path, raw, clean):
     """preview-naming, preview-app-theme and no-material-theme (docs/app-conventions.md, the skill's Previews)."""
     found, raw_lines = [], raw.splitlines()
     in_screenshots = "screenshot" in path.parts[:-1]
-    for start, end, declaration in function_bodies(clean, PREVIEW_FUN):
+    previews = function_bodies(clean, PREVIEW_FUN)
+    themed = themed_helpers(clean, {start for start, _, _ in previews})
+    for start, end, declaration in previews:
         header = clean[declaration:start]
         name = re.search(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)", header)
         name = name.group(1) if name else ""
@@ -458,8 +473,11 @@ def preview_rules(path, raw, clean):
         if (not wanted.fullmatch(name) or not re.search(r"\bprivate\b", header)) and not suppressed(raw_lines, line, "PreviewNaming"):
             how = "`private fun XScreenshot()`, unique in the package" if in_screenshots else "`private fun Preview()`, and `PreviewEmpty`, `PreviewLoading` for more in a file"
             found.append(Violation(path, line, "preview-naming", f"the preview `{name}` is named or declared wrongly: it is {how}"))
-        if not re.search(r"\bAppTheme\b", clean[start:end]) and not suppressed(raw_lines, line, "PreviewAppTheme"):
-            found.append(Violation(path, line, "preview-app-theme", f"the preview `{name}` is not wrapped in `AppTheme`: a preview renders the content as the app shows it"))
+        body = clean[start:end]
+        wrapped = re.search(r"\bAppTheme\b", body) or any(re.search(rf"\b{helper}\s*\(", body) for helper in themed)
+        if not wrapped and not suppressed(raw_lines, line, "PreviewAppTheme"):
+            found.append(Violation(path, line, "preview-app-theme", f"the preview `{name}` is not wrapped in `AppTheme`: a preview renders the content as the app shows it "
+                                   "(a `private` helper of the same file that wraps its content in `AppTheme` and that the preview calls does too)"))
     for match in MATERIAL_THEME.finditer(clean):
         line = line_of(clean, match.start())
         if not suppressed(raw_lines, line, "NoMaterialTheme"):
