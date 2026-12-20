@@ -176,7 +176,7 @@ below are enough.
   **Its colours are named for their use** (`card`, `border`, `textPrimary`, `accent`, `failed`), never for a Material slot
   (`primary`, `onPrimary`, `surface`, `onSurface`, `outline`, `error`): add a name for a new meaning, even if the value repeats another's.
 - **One composable per file with its `@Preview`** (fake `UiState`, wrapped in `AppTheme`), and a preview for
-  every composable; trivial ones can sit next to their parent and skip both. With several previews in a file, one `private` helper of the file may wrap the content in `AppTheme` and each preview call it, instead of repeating the wrapper.
+  every composable; trivial ones can sit next to their parent and skip both. With several previews in a file, one `private` helper of the file may wrap the content in `AppTheme` and each preview call it, instead of repeating the wrapper (not in the `screenshot` package: each screenshot wraps `AppTheme` itself).
 - **Previews:** a preview is a `private fun Preview()` in the file of its composable; with several in a file, the main
   one is `Preview` and the others `Preview` plus a differentiator (`PreviewEmpty`, `PreviewLoading`). (The `screenshot`
   package is the exception: `XScreenshot`, unique across the package.)

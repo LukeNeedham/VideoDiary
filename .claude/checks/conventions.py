@@ -463,7 +463,8 @@ def preview_rules(path, raw, clean):
     found, raw_lines = [], raw.splitlines()
     in_screenshots = "screenshot" in path.parts[:-1]
     previews = function_bodies(clean, PREVIEW_FUN)
-    themed = themed_helpers(clean, {start for start, _, _ in previews})
+    # Not in the screenshot package: a screenshot stands alone, so the `screenshots` job fails on any top-level helper there (docs/screenshots.md)
+    themed = set() if in_screenshots else themed_helpers(clean, {start for start, _, _ in previews})
     for start, end, declaration in previews:
         header = clean[declaration:start]
         name = re.search(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)", header)
@@ -477,7 +478,7 @@ def preview_rules(path, raw, clean):
         wrapped = re.search(r"\bAppTheme\b", body) or any(re.search(rf"\b{helper}\s*\(", body) for helper in themed)
         if not wrapped and not suppressed(raw_lines, line, "PreviewAppTheme"):
             found.append(Violation(path, line, "preview-app-theme", f"the preview `{name}` is not wrapped in `AppTheme`: a preview renders the content as the app shows it "
-                                   "(a `private` helper of the same file that wraps its content in `AppTheme` and that the preview calls does too)"))
+                                   "(outside the screenshot package, a `private` helper of the same file that wraps its content in `AppTheme` and that the preview calls does too)"))
     for match in MATERIAL_THEME.finditer(clean):
         line = line_of(clean, match.start())
         if not suppressed(raw_lines, line, "NoMaterialTheme"):
