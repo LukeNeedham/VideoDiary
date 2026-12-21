@@ -27,7 +27,7 @@ import com.lukeneedham.videodiary.ui.theme.AccentRecord
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 
 @Composable
-internal fun SetupSelectStoragePageContent(
+internal fun SetupSelectStorageSlideContent(
     options: List<VideoStorageLocation>,
     selectedOption: VideoStorageLocation,
     setSelectedOption: (VideoStorageLocation) -> Unit,
@@ -110,7 +110,7 @@ internal fun SetupSelectStoragePageContent(
 @Composable
 private fun Preview() {
     AppTheme {
-        SetupSelectStoragePageContent(
+        SetupSelectStorageSlideContent(
             options = listOf(VideoStorageLocation.Internal, VideoStorageLocation.RemovableStorage),
             selectedOption = VideoStorageLocation.RemovableStorage,
             setSelectedOption = {},

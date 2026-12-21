@@ -17,12 +17,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.lukeneedham.videodiary.domain.model.Orientation
 import com.lukeneedham.videodiary.domain.model.ShareRequest
 import com.lukeneedham.videodiary.ui.feature.permissions.RequestPermissionsPage
+import com.lukeneedham.videodiary.ui.feature.setup.SetupPage
 import com.lukeneedham.videodiary.ui.feature.storage.SdCardMissingPage
 import com.lukeneedham.videodiary.ui.navigation.normal.AppNavigation
-import com.lukeneedham.videodiary.ui.navigation.setup.SetupRouter
 import com.lukeneedham.videodiary.ui.permissions.PermissionResultListenerHolder
-import com.lukeneedham.videodiary.ui.theme.ProvideAppDebugSettings
 import com.lukeneedham.videodiary.ui.theme.AppTheme
+import com.lukeneedham.videodiary.ui.theme.ProvideAppDebugSettings
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -33,19 +34,19 @@ fun Root(
     permissionResultListenerHolder: PermissionResultListenerHolder,
     closeApp: () -> Unit,
 ) {
-    val viewModel: RootViewModel = koinViewModel()
+    val coordinator: RootCoordinator = koinInject()
 
     // Whenever the app comes back to the foreground, check the permissions again: a revoked one blocks the normal UI
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, viewModel) {
+    DisposableEffect(lifecycleOwner, coordinator) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.onResume()
+            if (event == Lifecycle.Event.ON_RESUME) coordinator.onResume()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val orientationState = viewModel.orientationState
+    val orientationState = coordinator.orientationState
 
     LaunchedEffect(orientationState) {
         when (orientationState) {
@@ -73,7 +74,7 @@ fun Root(
         AppTheme {
             // Every app wraps its content in ProvideDebugSettings, even without a debug setting to read.
             ProvideAppDebugSettings {
-                when (viewModel.state) {
+                when (coordinator.state) {
                     RootState.Loading -> {
                         Box(
                             contentAlignment = Alignment.Center,
@@ -87,26 +88,26 @@ fun Root(
                         RequestPermissionsPage(
                             viewModel = koinViewModel(),
                             requestPermission = requestPermission,
-                            onContinue = viewModel::onPermissionsAcquired,
+                            onContinue = coordinator::onPermissionsAcquired,
                             permissionResultListenerHolder = permissionResultListenerHolder,
                         )
                     }
 
                     RootState.SdCardMissing -> {
                         SdCardMissingPage(
-                            canMockReinsert = viewModel.canMockSdCardReinsert,
-                            onMockReinsertClick = viewModel::mockSdCardReinsert,
+                            canMockReinsert = coordinator.canMockSdCardReinsert,
+                            onMockReinsertClick = coordinator::mockSdCardReinsert,
                             onClose = closeApp,
                         )
                     }
 
                     RootState.NeedsSetup -> {
-                        SetupRouter(
-                            onSetupComplete = viewModel::onSetupComplete,
+                        SetupPage(
+                            onSetupComplete = coordinator::onSetupComplete,
                             setOrientation = setOrientation,
                             requestPermission = requestPermission,
                             permissionResultListenerHolder = permissionResultListenerHolder,
-                            onPermissionsAcquired = viewModel::onPermissionsAcquired,
+                            onPermissionsAcquired = coordinator::onPermissionsAcquired,
                         )
                     }
 

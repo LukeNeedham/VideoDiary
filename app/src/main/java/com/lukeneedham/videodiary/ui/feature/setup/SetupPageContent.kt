@@ -1,12 +1,6 @@
-package com.lukeneedham.videodiary.ui.navigation.setup
+package com.lukeneedham.videodiary.ui.feature.setup
 
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraMetadata
 import android.util.Size
-import androidx.camera.camera2.interop.Camera2CameraInfo
-import androidx.camera.camera2.interop.ExperimentalCamera2Interop
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.QualitySelector
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,109 +22,75 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import com.lukeneedham.videodiary.domain.model.CameraResolutionRotation
 import com.lukeneedham.videodiary.domain.model.Orientation
+import com.lukeneedham.videodiary.domain.model.VideoStorageLocation
 import com.lukeneedham.videodiary.ui.feature.common.Button
 import com.lukeneedham.videodiary.ui.feature.common.pageindicator.PageIndicator
-import com.lukeneedham.videodiary.ui.feature.permissions.RequestPermissionPage
-import com.lukeneedham.videodiary.ui.feature.permissions.RequestPermissionsViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.complete.SetupCompletePage
-import com.lukeneedham.videodiary.ui.feature.setup.duration.SelectVideoDurationPage
-import com.lukeneedham.videodiary.ui.feature.setup.duration.SelectVideoDurationViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.intro.SetupIntroSlidePage
+import com.lukeneedham.videodiary.ui.feature.permissions.RequestPermissionSlideContent
+import com.lukeneedham.videodiary.ui.feature.setup.complete.SetupCompleteSlideContent
+import com.lukeneedham.videodiary.ui.feature.setup.intro.SetupIntroSlideContent
+import com.lukeneedham.videodiary.ui.feature.setup.duration.SelectVideoDurationSlideContent
 import com.lukeneedham.videodiary.ui.feature.setup.intro.setupIntroSlides
-import com.lukeneedham.videodiary.ui.feature.setup.orientation.SetupSelectOrientationPage
-import com.lukeneedham.videodiary.ui.feature.setup.orientation.SetupSelectOrientationViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.resolution.SetupSelectResolutionPage
-import com.lukeneedham.videodiary.ui.feature.setup.resolution.SetupSelectResolutionViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.storage.SetupSelectStoragePage
-import com.lukeneedham.videodiary.ui.feature.setup.storage.SetupSelectStorageViewModel
-import com.lukeneedham.videodiary.ui.permissions.PermissionResultListenerHolder
+import com.lukeneedham.videodiary.ui.feature.setup.orientation.SetupSelectOrientationSlideContent
+import com.lukeneedham.videodiary.ui.feature.setup.resolution.SetupSelectResolutionSlideContent
+import com.lukeneedham.videodiary.ui.feature.setup.storage.SetupSelectStorageSlideContent
+import com.lukeneedham.videodiary.ui.permissions.RequiredPermission
+import com.lukeneedham.videodiary.ui.permissions.RequiredPermissions
+import com.lukeneedham.videodiary.ui.theme.AppTheme
 import kotlinx.coroutines.launch
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * The whole onboarding flow (intro, permissions, orientation, video storage (only if there is an SD card), resolution, video duration) is one
- * continuous swipeable pager. Pages are only revealed as their prerequisites are met: permission
- * pages reveal one at a time as each is granted, and the setup pages that follow (which rely on
- * the camera) aren't revealed until every permission is granted.
+ * The onboarding flow (intro, permissions, orientation, video storage (only if there is an SD card), resolution, video duration)
+ * as one continuous swipeable pager. Pages are only revealed as their prerequisites are met: permission pages reveal one at a
+ * time as each is granted, and the setup pages that follow (which rely on the camera) aren't revealed until every permission is granted.
  *
  * The page indicator and the primary action button live outside the pager, so they stay static
  * while only the page content itself swipes. The button is computed directly here from state this
- * composable already holds (view models, permission grants, camera resolution readiness) - the
- * same reliable pattern the page indicator uses - rather than relying on a page composed inside
- * the pager to report it, since pager pages are subcomposed on their own schedule and can't safely
- * drive rendering outside the pager.
+ * composable already holds (permission grants, camera resolution readiness) - the same reliable
+ * pattern the page indicator uses - rather than relying on a page composed inside the pager to
+ * report it, since pager pages are subcomposed on their own schedule and can't safely drive
+ * rendering outside the pager. The steps are plain slides: what a step's button saves is passed in, and the pager moves on
+ * when the save returns.
  */
 @OptIn(ExperimentalFoundationApi::class)
-@androidx.annotation.OptIn(ExperimentalCamera2Interop::class)
 @Composable
-fun SetupRouter(
-    onSetupComplete: () -> Unit,
+internal fun SetupPageContent(
+    requiredPermissions: List<RequiredPermission>,
+    acquiredPermissions: List<String>,
+    hasStoragePage: Boolean,
+    orientationOptions: List<Orientation>,
+    orientation: Orientation,
+    onOrientationChange: (Orientation) -> Unit,
     setOrientation: (Orientation) -> Unit,
+    saveOrientation: suspend () -> Unit,
+    storageOptions: List<VideoStorageLocation>,
+    storageLocation: VideoStorageLocation,
+    storageError: String?,
+    onStorageLocationChange: (VideoStorageLocation) -> Unit,
+    saveStorage: suspend () -> Boolean,
+    resolutions: List<Size>,
+    saveResolution: suspend (Size, CameraResolutionRotation) -> Unit,
+    durationSeconds: Int,
+    setDuration: (Int) -> Unit,
+    saveDuration: suspend () -> Unit,
     requestPermission: (permission: String) -> Unit,
-    permissionResultListenerHolder: PermissionResultListenerHolder,
-    onPermissionsAcquired: () -> Unit,
+    onSetupComplete: () -> Unit,
 ) {
-    val permissionsViewModel: RequestPermissionsViewModel = koinViewModel()
-    val orientationViewModel: SetupSelectOrientationViewModel = koinViewModel()
-    val resolutionViewModel: SetupSelectResolutionViewModel = koinViewModel()
-    val durationViewModel: SelectVideoDurationViewModel = koinViewModel()
-    val storageViewModel: SetupSelectStorageViewModel = koinViewModel()
-
     // The storage page is only there if there is an SD card to choose when onboarding starts
-    val progress = remember { SetupProgress(hasStoragePage = storageViewModel.isRemovableStorageAvailable) }
+    val progress = remember { SetupProgress(hasStoragePage = hasStoragePage) }
 
-    LaunchedEffect(permissionResultListenerHolder, permissionsViewModel) {
-        permissionResultListenerHolder.onPermissionResult = permissionsViewModel::onPermissionResult
-    }
-
-    val requiredPermissions = permissionsViewModel.requiredPermissions
-    val acquiredPermissions = permissionsViewModel.acquiredPermissions
     val firstMissingPermissionIndex = requiredPermissions.indexOfFirst { it.permission !in acquiredPermissions }
     val allPermissionsGranted = firstMissingPermissionIndex == -1
 
-    LaunchedEffect(allPermissionsGranted) {
-        if (allPermissionsGranted) onPermissionsAcquired()
-    }
-
-    // Resolution's camera state is hoisted here (rather than owned by its own page content) so
-    // its readiness can drive the router's own "Next" button, the same reliable way every other
-    // page's action is computed.
-    val context = LocalContext.current
-    var resolutions by remember { mutableStateOf(emptyList<Size>()) }
+    // Resolution's state is hoisted here (rather than owned by its own page) so its readiness can
+    // drive the "Next" button, the same reliable way every other page's action is computed.
     var resolutionRotation: CameraResolutionRotation? by remember { mutableStateOf(null) }
     var currentResolutionIndex by remember { mutableIntStateOf(0) }
     val currentResolution = resolutions.getOrNull(currentResolutionIndex)
     var currentResolutionMissing by remember(currentResolution) { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
-        cameraProviderFuture.addListener(
-            {
-                val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
-                val cameraInfos = cameraProvider.availableCameraInfos.filter {
-                    Camera2CameraInfo
-                        .from(it)
-                        .getCameraCharacteristic(CameraCharacteristics.LENS_FACING) == CameraMetadata.LENS_FACING_BACK
-                }
-
-                val cameraInfo = cameraInfos.first()
-                resolutions =
-                    QualitySelector.getSupportedQualities(cameraInfo).mapNotNull { quality ->
-                        QualitySelector.getResolution(cameraInfo, quality)
-                    }
-                        // Show the resolution with the most pixels first
-                        .sortedByDescending {
-                            it.width * it.height
-                        }
-            },
-            ContextCompat.getMainExecutor(context)
-        )
-    }
 
     fun setCurrentResolutionIndex(index: Int) {
         val resolutionsCount = resolutions.size
@@ -158,7 +118,30 @@ fun SetupRouter(
         }
     }
 
+    // True while a step is being saved: its button is off, so a second press cannot save twice and skip a step
+    var isSaving by remember { mutableStateOf(false) }
+
+    // Saves a step, then moves on to the next one if it saved
+    fun saveAndGoToNextPage(save: suspend () -> Boolean) {
+        if (isSaving) return
+        isSaving = true
+        coroutineScope.launch {
+            try {
+                if (save()) {
+                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                }
+            } finally {
+                isSaving = false
+            }
+        }
+    }
+
     val currentPage = pagerState.currentPage
+
+    // The orientation applies from the orientation step on, not before: the intro and the permissions do not change it
+    LaunchedEffect(orientation, currentPage == progress.ORIENTATION_PAGE_INDEX) {
+        if (currentPage == progress.ORIENTATION_PAGE_INDEX) setOrientation(orientation)
+    }
     val currentPageAction: PagerAction? = when {
         currentPage < SetupProgress.INTRO_SLIDE_COUNT -> PagerAction(
             label = "Next",
@@ -182,30 +165,31 @@ fun SetupRouter(
 
         currentPage == progress.ORIENTATION_PAGE_INDEX -> PagerAction(
             label = "Next",
-            onClick = { orientationViewModel.saveSettings() },
+            enabled = !isSaving,
+            onClick = { saveAndGoToNextPage { saveOrientation(); true } },
         )
 
         currentPage == progress.STORAGE_PAGE_INDEX -> PagerAction(
             label = "Next",
-            onClick = { storageViewModel.saveSettings() },
+            enabled = !isSaving,
+            onClick = { saveAndGoToNextPage(saveStorage) },
         )
 
-        currentPage == progress.RESOLUTION_PAGE_INDEX -> {
-            val rotationLocal = resolutionRotation
-            PagerAction(
-                label = "Next",
-                enabled = isResolutionReady,
-                onClick = {
-                    if (currentResolution != null && rotationLocal != null) {
-                        resolutionViewModel.saveSettings(currentResolution, rotationLocal)
-                    }
-                },
-            )
-        }
+        currentPage == progress.RESOLUTION_PAGE_INDEX -> PagerAction(
+            label = "Next",
+            enabled = isResolutionReady && !isSaving,
+            onClick = {
+                val rotation = resolutionRotation
+                if (currentResolution != null && rotation != null) {
+                    saveAndGoToNextPage { saveResolution(currentResolution, rotation); true }
+                }
+            },
+        )
 
         currentPage == progress.DURATION_PAGE_INDEX -> PagerAction(
             label = "Next",
-            onClick = { durationViewModel.saveSettings() },
+            enabled = !isSaving,
+            onClick = { saveAndGoToNextPage { saveDuration(); true } },
         )
 
         currentPage == progress.FINAL_PAGE_INDEX -> PagerAction(
@@ -224,32 +208,33 @@ fun SetupRouter(
                 .fillMaxWidth(),
         ) { page ->
             when {
-                page < SetupProgress.INTRO_SLIDE_COUNT -> SetupIntroSlidePage(
+                page < SetupProgress.INTRO_SLIDE_COUNT -> SetupIntroSlideContent(
                     slide = setupIntroSlides[page],
                 )
 
                 page < progress.ORIENTATION_PAGE_INDEX -> {
                     val permission = requiredPermissions[page - progress.PERMISSIONS_START_INDEX]
-                    RequestPermissionPage(
+                    RequestPermissionSlideContent(
                         permission = permission,
                         isGranted = permission.permission in acquiredPermissions,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
 
-                page == progress.ORIENTATION_PAGE_INDEX -> SetupSelectOrientationPage(
-                    viewModel = orientationViewModel,
-                    onContinue = ::goToNextPage,
-                    setOrientation = setOrientation,
+                page == progress.ORIENTATION_PAGE_INDEX -> SetupSelectOrientationSlideContent(
+                    options = orientationOptions,
+                    selectedOption = orientation,
+                    setSelectedOption = onOrientationChange,
                 )
 
-                page == progress.STORAGE_PAGE_INDEX -> SetupSelectStoragePage(
-                    viewModel = storageViewModel,
-                    onContinue = ::goToNextPage,
+                page == progress.STORAGE_PAGE_INDEX -> SetupSelectStorageSlideContent(
+                    options = storageOptions,
+                    selectedOption = storageLocation,
+                    setSelectedOption = onStorageLocationChange,
+                    error = storageError,
                 )
 
-                page == progress.RESOLUTION_PAGE_INDEX -> SetupSelectResolutionPage(
-                    viewModel = resolutionViewModel,
-                    onContinue = ::goToNextPage,
+                page == progress.RESOLUTION_PAGE_INDEX -> SetupSelectResolutionSlideContent(
                     resolutions = resolutions,
                     currentResolutionIndex = currentResolutionIndex,
                     setCurrentResolutionIndex = ::setCurrentResolutionIndex,
@@ -260,12 +245,12 @@ fun SetupRouter(
                     },
                 )
 
-                page == progress.DURATION_PAGE_INDEX -> SelectVideoDurationPage(
-                    viewModel = durationViewModel,
-                    onContinue = ::goToNextPage,
+                page == progress.DURATION_PAGE_INDEX -> SelectVideoDurationSlideContent(
+                    seconds = durationSeconds,
+                    setSeconds = setDuration,
                 )
 
-                else -> SetupCompletePage()
+                else -> SetupCompleteSlideContent()
             }
         }
 
@@ -299,5 +284,34 @@ fun SetupRouter(
                 )
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun Preview() {
+    AppTheme {
+        SetupPageContent(
+            requiredPermissions = RequiredPermissions.permissions,
+            acquiredPermissions = emptyList(),
+            hasStoragePage = true,
+            orientationOptions = Orientation.entries,
+            orientation = Orientation.Portrait,
+            onOrientationChange = {},
+            setOrientation = {},
+            saveOrientation = {},
+            storageOptions = listOf(VideoStorageLocation.Internal, VideoStorageLocation.RemovableStorage),
+            storageLocation = VideoStorageLocation.Internal,
+            storageError = null,
+            onStorageLocationChange = {},
+            saveStorage = { true },
+            resolutions = emptyList(),
+            saveResolution = { _, _ -> },
+            durationSeconds = 3,
+            setDuration = {},
+            saveDuration = {},
+            requestPermission = {},
+            onSetupComplete = {},
+        )
     }
 }
