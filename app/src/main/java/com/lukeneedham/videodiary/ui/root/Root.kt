@@ -86,7 +86,6 @@ fun Root(
 
                     RootState.NeedsPermissions -> {
                         RequestPermissionsPage(
-                            viewModel = koinViewModel(),
                             requestPermission = requestPermission,
                             onContinue = coordinator::onPermissionsAcquired,
                             permissionResultListenerHolder = permissionResultListenerHolder,

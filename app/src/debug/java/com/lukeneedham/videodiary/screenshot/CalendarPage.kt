@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.videodiary.domain.model.Day
 import com.lukeneedham.videodiary.ui.feature.calendar.CalendarPageContent
+import com.lukeneedham.videodiary.ui.feature.common.datepicker.groupedByMonth
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.rememberVideoPlayerController
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppTheme
@@ -21,11 +22,14 @@ private fun CalendarPageScreenshot() {
         // A fixed "today", so that the screenshot does not change with the date it is rendered on
         val today = LocalDate.of(2024, 12, 28)
         Box(modifier = Modifier.background(AppBackground)) {
+            val days = listOf(
+                Day(date = LocalDate.of(2024, 12, 26), videoFile = File("")),
+                Day(date = LocalDate.of(2024, 12, 27), videoFile = File("")),
+            )
             CalendarPageContent(
-                days = listOf(
-                    Day(date = LocalDate.of(2024, 12, 26), videoFile = File("")),
-                    Day(date = LocalDate.of(2024, 12, 27), videoFile = File("")),
-                ),
+                days = days,
+                months = days.groupedByMonth(),
+                videoAspectRatio = 9f / 16f,
                 today = today,
                 currentDayIndex = 1,
                 allowEditPastDays = false,
