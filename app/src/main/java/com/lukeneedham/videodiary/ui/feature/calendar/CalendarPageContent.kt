@@ -21,6 +21,7 @@ import com.lukeneedham.videodiary.domain.model.ShareRequest
 import com.lukeneedham.videodiary.ui.feature.calendar.component.CalendarDeleteConfirmDialog
 import com.lukeneedham.videodiary.ui.feature.calendar.component.CalendarScroller
 import com.lukeneedham.videodiary.ui.feature.common.datepicker.DiaryDatePickerSheet
+import com.lukeneedham.videodiary.ui.feature.common.datepicker.groupedByMonth
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.VideoPlayerController
 import com.lukeneedham.videodiary.ui.feature.common.videoplayer.rememberVideoPlayerController
 import com.lukeneedham.videodiary.ui.theme.AppBackground
@@ -30,6 +31,8 @@ import java.time.LocalDate
 @Composable
 internal fun CalendarPageContent(
     days: List<Day>,
+    months: List<List<Day>>,
+    videoAspectRatio: Float?,
     today: LocalDate,
     currentDayIndex: Int,
     allowEditPastDays: Boolean,
@@ -97,6 +100,9 @@ internal fun CalendarPageContent(
 
         if (showDayPickerDialog) {
             DiaryDatePickerSheet(
+                months = months,
+                videoAspectRatio = videoAspectRatio,
+                today = today,
                 initialFocusedDate = currentDay.date,
                 onDateSelected = { date ->
                     goToDate(date)
@@ -131,6 +137,8 @@ private fun PreviewOf(
     ) {
         CalendarPageContent(
             days = MockDataCalendar.days,
+            months = MockDataCalendar.days.groupedByMonth(),
+            videoAspectRatio = 9f / 16f,
             today = MockDataCalendar.today,
             currentDayIndex = currentDayIndex,
             allowEditPastDays = false,
