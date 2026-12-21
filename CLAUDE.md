@@ -104,10 +104,12 @@ DataStore-backed DAOs (`SettingsDao`) **must** be singletons, since only one Dat
     Every step is a plain `…SlideContent` composable with no ViewModel of its own: the one `SetupViewModel` holds the granted permissions and the choice made on each
     step, and has a `save…` for each, which the shared "Next" button calls before the pager moves on
   - `ui/navigation/normal/` (`Route.kt`, `AppNavigation.kt`, `Router.kt`) — main app flow (calendar, record video, check video, export diary, video storage, debug, logs, crashes)
-- `ui/root/Root.kt` + `RootCoordinator`/`RootState` decide which flow (or permissions screen / loading
-  spinner) to show, based on permission state and whether setup has completed. The
+- `ui/root/Root.kt` + `RootCoordinator`/`RootState` decide which graph (or permissions screen / loading
+  spinner) to show, based on permission state and whether setup has completed, and block the normal UI whenever a required
+  permission is missing (also when it was revoked while the app was in the background: `RootCoordinator.onResume()`). The
   coordinator is not a ViewModel: only `XPage` composables request ViewModels. It is a Koin `single` with a scope of its own,
   obtained in `Root` with `koinInject()`.
+- One-off events (navigate, share) go through a `private` `Channel(Channel.BUFFERED)` exposed with `receiveAsFlow()`, sent with `send` from a coroutine: never a `SharedFlow`.
 - Built on Navigation 3 (`rememberNavBackStack`, `NavDisplay`, `NavEntry`); `Router` defines `navigateTo`, `onBack` and `popUpTo` once, and each page's ViewModel is scoped to its back stack entry.
 - Log navigation events via `Logger.d("Navigating to: $to")` (existing convention in both routers).
 

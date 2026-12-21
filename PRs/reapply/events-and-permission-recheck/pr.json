@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26hX4fY5zh62JJZxhg",
+  "description": "Two small, independent behaviour fixes, split out of the larger ViewModel restructuring (#129).\n\n- **One-off events go through a buffered `Channel`, not a `MutableSharedFlow`.** `RecapCreateCustomViewModel`, `RecapShareViewModel` and the four setup-step ViewModels now use a private `Channel(Channel.BUFFERED)` exposed with `receiveAsFlow()` and send with `send`. A `MutableSharedFlow` with no collector drops the event, and a replaying one fires it twice (after a rotation, say); a buffered channel holds the event until the UI collects it and delivers it once. The collectors are unchanged (`.collect { }` on a `Flow`).\n- **Permissions are checked again when the app comes back to the foreground.** `Root` calls `RootViewModel.onResume()` from a lifecycle observer. Before, a permission revoked in the system settings was only noticed on the next launch; now the permissions page takes over until the user deals with it. Side effect: the navigation back stack is dropped when that page takes over, so after granting the user lands on the Calendar. It also runs on every resume (coming back from the camera, say), which is cheap.\n\nNo other change. Not run on a device; CI is the first build.",
+  "testing": [
+    "With all permissions granted, open the app, then go to the system settings, revoke the camera permission and return to the app: the permissions page takes over.",
+    "Grant the permission again from that page: the app continues on the Calendar.",
+    "With all permissions granted, switch to another app and back: the app stays where it was and no permissions page appears.",
+    "Go through the setup steps (clear the app's data first) and press Next on orientation, storage (if the phone has an SD card), resolution and duration: each one saves your choice and moves on, once.",
+    "Open a saved recap, open the share sheet, export and press Share: the system share sheet opens once.",
+    "Create a custom recap and save it: the recap opens once."
+  ]
+}
