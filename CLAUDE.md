@@ -102,7 +102,9 @@ DataStore-backed DAOs (`SettingsDao`) **must** be singletons, since only one Dat
   - `ui/navigation/setup/` (`SetupPage`, `SetupRouter`) — first-run setup flow (intro → permissions → orientation → video storage → resolution → video duration). The video storage page is only part of the flow when an SD card is detected as onboarding starts (`SetupProgress(hasStoragePage)`)
   - `ui/navigation/normal/` (`Route.kt`, `AppNavigation.kt`, `Router.kt`) — main app flow (calendar, record video, check video, export diary, video storage, debug, logs, crashes)
 - `ui/root/Root.kt` + `RootViewModel`/`RootState` decide which graph (or permissions screen / loading
-  spinner) to show, based on permission state and whether setup has completed.
+  spinner) to show, based on permission state and whether setup has completed, and block the normal UI whenever a required
+  permission is missing (also when it was revoked while the app was in the background: `RootViewModel.onResume()`).
+- One-off events (navigate, share) go through a `private` `Channel(Channel.BUFFERED)` exposed with `receiveAsFlow()`, sent with `send` from a coroutine: never a `SharedFlow`.
 - Built on Navigation 3 (`rememberNavBackStack`, `NavDisplay`, `NavEntry`); `Router` defines `navigateTo`, `onBack` and `popUpTo` once, and each page's ViewModel is scoped to its back stack entry.
 - Log navigation events via `Logger.d("Navigating to: $to")` (existing convention in both routers).
 
