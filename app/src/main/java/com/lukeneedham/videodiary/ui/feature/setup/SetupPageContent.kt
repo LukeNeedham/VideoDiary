@@ -138,7 +138,7 @@ internal fun SetupPageContent(
 
     val currentPage = pagerState.currentPage
 
-    // The orientation applies from the orientation step on, not before: the intro and the permissions follow the sensor
+    // The orientation applies from the orientation step on, not before: the intro and the permissions do not change it
     LaunchedEffect(orientation, currentPage == progress.ORIENTATION_PAGE_INDEX) {
         if (currentPage == progress.ORIENTATION_PAGE_INDEX) setOrientation(orientation)
     }
