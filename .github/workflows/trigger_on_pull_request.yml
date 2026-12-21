@@ -14,4 +14,6 @@ permissions:
 jobs:
   android:
     uses: LukeNeedham/ci-workflows/.github/workflows/android_pr.yml@main
+    with:
+      stack: kmp
     secrets: inherit

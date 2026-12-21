@@ -3,6 +3,7 @@
 
 A thin Claude Code hook: it reads the event from stdin and asks the checks of checks/ (the same code CI runs), which sit next to hooks/ in
 LukeNeedham/ci-workflows and in `.claude/` of an app. Exit code 2 blocks and shows stderr to Claude. Anything unexpected lets it through.
+`--hand-written-readme` (a web toy) leaves README.md alone, as nothing generates it there.
 """
 
 import json
@@ -17,7 +18,7 @@ from checks import generated
 
 def main():
     try:
-        message = generated.blocked(json.load(sys.stdin), os.environ.get("CLAUDE_PROJECT_DIR", ""))
+        message = generated.blocked(json.load(sys.stdin), os.environ.get("CLAUDE_PROJECT_DIR", ""), readme_generated="--hand-written-readme" not in sys.argv)
     except ValueError:
         return 0
     if message:

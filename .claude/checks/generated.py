@@ -25,12 +25,14 @@ def relative(path, project):
     return path[len(project):] if project != "/" and path.startswith(project) else path.lstrip("/")
 
 
-def blocked(event, project):
-    """The message to block the call with, or None."""
+def blocked(event, project, readme_generated=True):
+    """The message to block the call with, or None. A web toy writes its README by hand (`readme_generated` False)."""
     tool, tool_input = event.get("tool_name"), event.get("tool_input") or {}
     if tool in EDIT_TOOLS:
         path = relative(str(tool_input.get("file_path") or tool_input.get("notebook_path") or ""), project)
         for pattern, instead in GENERATED:
+            if not readme_generated and pattern == r"^README\.md$":
+                continue
             if re.search(pattern, path):
                 return f"Blocked: `{path}` is generated or synced, so an edit of it is overwritten. Instead: {instead}."
     if tool == "Bash" and PR_DESCRIPTION_COMMAND.search(str(tool_input.get("command") or "")):
