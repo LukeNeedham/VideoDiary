@@ -22,7 +22,7 @@ import com.lukeneedham.videodiary.ui.feature.setup.SetupStepHeader
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 
 @Composable
-internal fun SetupSelectOrientationPageContent(
+internal fun SetupSelectOrientationSlideContent(
     options: List<Orientation>,
     selectedOption: Orientation,
     setSelectedOption: (Orientation) -> Unit,
@@ -74,7 +74,7 @@ internal fun SetupSelectOrientationPageContent(
 @Composable
 private fun Preview() {
     AppTheme {
-        SetupSelectOrientationPageContent(
+        SetupSelectOrientationSlideContent(
             options = Orientation.entries,
             selectedOption = Orientation.Portrait,
             setSelectedOption = {},

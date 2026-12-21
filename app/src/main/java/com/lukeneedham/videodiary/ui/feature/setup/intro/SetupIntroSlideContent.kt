@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 
-/** One slide of the onboarding intro, as a single page within the wider onboarding pager. */
+/** One slide of the onboarding intro, within the onboarding pager of the setup page. */
 @Composable
-fun SetupIntroSlidePage(
+internal fun SetupIntroSlideContent(
     slide: SetupIntroSlide,
 ) {
     Column(
@@ -77,7 +77,7 @@ fun SetupIntroSlidePage(
 @Composable
 private fun PreviewSetupIntroSlidePage() {
     AppTheme {
-        SetupIntroSlidePage(
+        SetupIntroSlideContent(
             slide = setupIntroSlides.first(),
         )
     }

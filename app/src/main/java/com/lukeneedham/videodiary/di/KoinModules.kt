@@ -29,12 +29,9 @@ import com.lukeneedham.videodiary.ui.feature.recap.share.RecapShareViewModel
 import com.lukeneedham.videodiary.ui.feature.recap.view.RecapViewViewModel
 import com.lukeneedham.videodiary.ui.feature.record.check.CheckVideoViewModel
 import com.lukeneedham.videodiary.ui.feature.record.film.RecordVideoViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.duration.SelectVideoDurationViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.orientation.SetupSelectOrientationViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.resolution.SetupSelectResolutionViewModel
-import com.lukeneedham.videodiary.ui.feature.setup.storage.SetupSelectStorageViewModel
+import com.lukeneedham.videodiary.ui.feature.setup.SetupViewModel
 import com.lukeneedham.videodiary.ui.media.VideoPlayerHolder
-import com.lukeneedham.videodiary.ui.root.RootViewModel
+import com.lukeneedham.videodiary.ui.root.RootCoordinator
 import com.lukeneedham.videodiary.ui.share.Sharer
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -133,40 +130,16 @@ object KoinModules {
 
     private fun getViewModel() = module {
         viewModel {
-            RootViewModel(
-                settingsDao = get(),
-                permissionChecker = get(),
-                videosDao = get(),
-                ioDispatcher = get(KoinQualifier.Dispatcher.io),
-            )
-        }
-        viewModel {
             RequestPermissionsViewModel(
                 permissionChecker = get(),
             )
         }
         viewModel {
-            SetupSelectResolutionViewModel(
+            SetupViewModel(
+                permissionChecker = get(),
                 settingsDao = get(),
-                videoResolutionRepository = get(),
-                ioDispatcher = get(KoinQualifier.Dispatcher.io),
-            )
-        }
-        viewModel {
-            SetupSelectOrientationViewModel(
-                settingsDao = get(),
-                ioDispatcher = get(KoinQualifier.Dispatcher.io),
-            )
-        }
-        viewModel {
-            SetupSelectStorageViewModel(
                 videosDao = get(),
-                ioDispatcher = get(KoinQualifier.Dispatcher.io),
-            )
-        }
-        viewModel {
-            SelectVideoDurationViewModel(
-                settingsDao = get(),
+                videoResolutionRepository = get(),
                 ioDispatcher = get(KoinQualifier.Dispatcher.io),
             )
         }
@@ -274,6 +247,16 @@ object KoinModules {
     }
 
     private fun getUi() = module {
+        // Not a ViewModel: Root always renders, so there is one for the whole life of the app
+        single {
+            RootCoordinator(
+                settingsDao = get(),
+                permissionChecker = get(),
+                videosDao = get(),
+                ioDispatcher = get(KoinQualifier.Dispatcher.io),
+                mainDispatcher = get(KoinQualifier.Dispatcher.main),
+            )
+        }
         single {
             VideoPlayerHolder(
                 context = androidContext(),

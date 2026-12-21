@@ -34,7 +34,7 @@ import com.lukeneedham.videodiary.ui.feature.setup.SetupStepHeader
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 
 @Composable
-internal fun SetupSelectResolutionPageContent(
+internal fun SetupSelectResolutionSlideContent(
     resolutions: List<Size>,
     currentResolutionIndex: Int,
     setCurrentResolutionIndex: (Int) -> Unit,
@@ -141,7 +141,7 @@ internal fun SetupSelectResolutionPageContent(
 @Composable
 private fun Preview() {
     AppTheme {
-        SetupSelectResolutionPageContent(
+        SetupSelectResolutionSlideContent(
             resolutions = emptyList(),
             currentResolutionIndex = 0,
             setCurrentResolutionIndex = {},
