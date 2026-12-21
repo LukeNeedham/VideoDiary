@@ -20,6 +20,7 @@ import com.lukeneedham.videodiary.ui.permissions.PermissionResultListenerHolder
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 import com.lukeneedham.videodiary.ui.theme.ProvideAppDebugSettings
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun Root(
@@ -71,6 +72,7 @@ fun Root(
 
                     RootState.NeedsPermissions -> {
                         RequestPermissionsPage(
+                            viewModel = koinViewModel(),
                             requestPermission = requestPermission,
                             onContinue = coordinator::onPermissionsAcquired,
                             permissionResultListenerHolder = permissionResultListenerHolder,

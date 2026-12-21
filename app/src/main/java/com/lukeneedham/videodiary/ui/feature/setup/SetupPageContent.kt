@@ -289,7 +289,7 @@ private fun Preview() {
             storageLocation = VideoStorageLocation.Internal,
             storageError = null,
             onStorageLocationChange = {},
-            saveStorage = {},
+            saveStorage = { true },
             resolutions = emptyList(),
             saveResolution = { _, _ -> },
             durationSeconds = 3,
