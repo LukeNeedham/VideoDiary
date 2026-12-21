@@ -20,7 +20,7 @@ import com.lukeneedham.videodiary.ui.feature.setup.SetupStepHeader
 import com.lukeneedham.videodiary.ui.theme.AppTheme
 
 @Composable
-internal fun SelectVideoDurationPageContent(
+internal fun SelectVideoDurationSlideContent(
     seconds: Int,
     setSeconds: (Int) -> Unit,
 ) {
@@ -57,7 +57,7 @@ internal fun SelectVideoDurationPageContent(
 @Composable
 private fun Preview() {
     AppTheme {
-        SelectVideoDurationPageContent(
+        SelectVideoDurationSlideContent(
             seconds = 1,
             setSeconds = {},
         )
