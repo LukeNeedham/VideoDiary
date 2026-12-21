@@ -252,8 +252,8 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   from `docs/readme-template.yml` in `LukeNeedham/ci-workflows` if it is missing) and keep it accurate. Every app
   has a `LICENSE` file. The skill has the details.
 - **Every page is an `XPage` plus a stateless `internal` `XPageContent`, always** (`XPage` gets its
-  `XViewModel`; its route is always `Route.X`, a member of the one `sealed interface Route`; each of `XPage`,
-  `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
+  `XViewModel`, one per page: a ViewModel is never shared between pages; its route is always `Route.X`, a member of the one
+  `sealed interface Route`; each of `XPage`, `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
 - **The wishlist** is the directory `wishlist/`: one Markdown file per feature or change wanted in this app. When you
