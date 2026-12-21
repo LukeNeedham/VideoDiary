@@ -31,7 +31,6 @@ import com.lukeneedham.videodiary.ui.theme.AccentHighlight
 import com.lukeneedham.videodiary.ui.theme.AppBackground
 import com.lukeneedham.videodiary.ui.theme.AppSurfaceVariant
 import com.lukeneedham.videodiary.ui.theme.AppTheme
-import com.lukeneedham.videodiary.ui.theme.AppTheme
 
 @Composable
 internal fun SdCardMissingPageContent(
