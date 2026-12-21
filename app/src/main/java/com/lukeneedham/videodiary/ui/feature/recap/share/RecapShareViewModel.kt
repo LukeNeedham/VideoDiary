@@ -11,9 +11,8 @@ import com.lukeneedham.videodiary.domain.model.ShareRequest
 import com.lukeneedham.videodiary.ui.feature.recap.model.RecapDay
 import com.lukeneedham.videodiary.ui.feature.recap.model.RecapExportOptions
 import com.lukeneedham.videodiary.ui.feature.recap.share.model.RecapShareState
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
@@ -48,11 +47,8 @@ class RecapShareViewModel(
     var state: RecapShareState by mutableStateOf(RecapShareState.SelectingOptions)
         private set
 
-    private val onShareMutable = MutableSharedFlow<ShareRequest>(
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-        extraBufferCapacity = 1,
-    )
-    val onShareFlow = onShareMutable.asSharedFlow()
+    private val onShareChannel = Channel<ShareRequest>(Channel.BUFFERED)
+    val onShareFlow = onShareChannel.receiveAsFlow()
 
     fun updateDays(newDays: List<RecapDay>) {
         days = newDays
@@ -100,7 +96,7 @@ class RecapShareViewModel(
     fun shareClicked() {
         val readyState = state as? RecapShareState.Ready ?: return
         viewModelScope.launch {
-            onShareMutable.emit(
+            onShareChannel.send(
                 ShareRequest(
                     title = name,
                     text = name,
