@@ -76,7 +76,8 @@ metadata/                     F-Droid metadata (changelogs, screenshots, store l
 ### Feature structure (`ui/feature/<name>/`)
 
 Each screen/feature typically has:
-- `<Name>Page.kt` — thin composable that wires a ViewModel's state/callbacks into `<Name>PageContent`
+- `<Name>Page.kt` — thin composable that gets its own `<Name>ViewModel` (`koinViewModel`) and wires its state/callbacks into `<Name>PageContent`.
+  One ViewModel per page: it is never shared, and only the page requests it (CI checks this: `docs/conventions-check.md` in ci-workflows)
 - `<Name>PageContent.kt` — "dumb" composable taking explicit parameters (state + lambdas), easy to preview
 - `<Name>ViewModel.kt` — `androidx.lifecycle.ViewModel` exposing Compose state via `mutableStateOf`/`derivedStateOf`
 - `component/` — subcomponents specific to that feature (sometimes split further into `portrait/`/`landscape/`)
@@ -89,6 +90,9 @@ Look at `ui/feature/calendar/` as the canonical example (`CalendarPage`, `Calend
 - State is exposed as Compose `mutableStateOf`/`mutableIntStateOf`/`derivedStateOf` properties with
   `private set`, not as `StateFlow`/`LiveData`.
 - Async work happens in `viewModelScope.launch { ... }`, often collecting Flows from DAOs/repositories.
+- ViewModels that need runtime parameters (e.g. `CheckVideoViewModel`) are registered with Koin's
+  parameterized `viewModel { (param1, param2) -> ... }` and instantiated by the page, via
+  `koinViewModel { parametersOf(...) }`, with the parameters coming from the page's own arguments (the route's).
 
 ### Dependency injection
 
@@ -111,6 +115,9 @@ DataStore-backed DAOs (`SettingsDao`) **must** be singletons, since only one Dat
 - **All bottom sheets must use `SheetLayout` and `SheetDefaults`** (`ui/feature/common/sheet/SheetLayout.kt`).
   Never write a custom drag handle or style a sheet container by hand. When adding a new sheet, or
   touching an existing one, make sure it follows this. See [docs/BottomSheets.md](docs/BottomSheets.md).
+- **A bottom sheet is an `XSheet` composable that puts an `XSheetContent` in the sheet.** `XSheet` (`XSheet.kt`) is the only place
+  that uses `ModalBottomSheet` / `ModalBottomSheetLayout` with `SheetLayout` and `SheetDefaults`, and pages call it; `XSheetContent`
+  (`XSheetContent.kt`) is the content alone, stateless, with no sheet in it and its own `Preview` (CI checks this: `docs/conventions-check.md` in ci-workflows).
 
 ### Logging
 

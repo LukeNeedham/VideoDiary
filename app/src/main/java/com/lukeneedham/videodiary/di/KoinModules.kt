@@ -17,7 +17,6 @@ import com.lukeneedham.videodiary.data.repository.CurrentDateRepository
 import com.lukeneedham.videodiary.data.repository.MockDataRepository
 import com.lukeneedham.videodiary.data.repository.VideoResolutionRepository
 import com.lukeneedham.videodiary.ui.feature.calendar.CalendarViewModel
-import com.lukeneedham.videodiary.ui.feature.common.datepicker.DiaryDatePickerViewModel
 import com.lukeneedham.videodiary.ui.feature.debug.AppDebugViewModel
 import com.lukeneedham.videodiary.ui.feature.permissions.RequestPermissionsViewModel
 import com.lukeneedham.videodiary.ui.feature.recap.create.RecapCreateCustomViewModel
@@ -25,7 +24,6 @@ import com.lukeneedham.videodiary.ui.feature.storage.VideoStorageViewModel
 import com.lukeneedham.videodiary.ui.feature.recap.create.RecapCreatePeriodListViewModel
 import com.lukeneedham.videodiary.ui.feature.recap.hub.RecapHubViewModel
 import com.lukeneedham.videodiary.ui.feature.recap.model.RecapPeriodType
-import com.lukeneedham.videodiary.ui.feature.recap.share.RecapShareViewModel
 import com.lukeneedham.videodiary.ui.feature.recap.view.RecapViewViewModel
 import com.lukeneedham.videodiary.ui.feature.record.check.CheckVideoViewModel
 import com.lukeneedham.videodiary.ui.feature.record.film.RecordVideoViewModel
@@ -48,7 +46,6 @@ object KoinModules {
         getUtil(),
         getData(),
         getRepositories(),
-        getNonAndroidViewModel(),
         getViewModel(),
         getPersistence(),
         getUi(),
@@ -190,6 +187,7 @@ object KoinModules {
                 currentDateRepository = get(),
                 videosDao = get(),
                 settingsDao = get(),
+                videoResolutionRepository = get(),
             )
         }
         viewModel {
@@ -202,7 +200,9 @@ object KoinModules {
         viewModel {
             RecapCreateCustomViewModel(
                 calendarRepository = get(),
+                currentDateRepository = get(),
                 savedRecapsDao = get(),
+                videoResolutionRepository = get(),
             )
         }
         viewModel { (periodType: RecapPeriodType) ->
@@ -219,13 +219,6 @@ object KoinModules {
                 initialSavedRecapId = savedRecapId,
                 calendarRepository = get(),
                 savedRecapsDao = get(),
-            )
-        }
-        viewModel { (startDate: LocalDate, endDate: LocalDate, name: String) ->
-            RecapShareViewModel(
-                startDate = startDate,
-                endDate = endDate,
-                initialName = name,
                 videoExportDao = get(),
             )
         }
@@ -242,17 +235,6 @@ object KoinModules {
                 settingsDao = get(),
                 videosDao = get(),
                 ioDispatcher = get(KoinQualifier.Dispatcher.io),
-            )
-        }
-    }
-
-    private fun getNonAndroidViewModel() = module {
-        factory {
-            DiaryDatePickerViewModel(
-                calendarRepository = get(),
-                currentDateRepository = get(),
-                videoResolutionRepository = get(),
-                mainDispatcher = get(KoinQualifier.Dispatcher.main)
             )
         }
     }
