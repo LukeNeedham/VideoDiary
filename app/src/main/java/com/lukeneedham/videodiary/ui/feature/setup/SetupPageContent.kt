@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +64,7 @@ internal fun SetupPageContent(
     orientationOptions: List<Orientation>,
     orientation: Orientation,
     onOrientationChange: (Orientation) -> Unit,
+    setOrientation: (Orientation) -> Unit,
     saveOrientation: suspend () -> Unit,
     storageOptions: List<VideoStorageLocation>,
     storageLocation: VideoStorageLocation,
@@ -116,15 +118,30 @@ internal fun SetupPageContent(
         }
     }
 
-    // Saves a step, then moves on to the next one
-    fun saveAndGoToNextPage(save: suspend () -> Unit) {
+    // True while a step is being saved: its button is off, so a second press cannot save twice and skip a step
+    var isSaving by remember { mutableStateOf(false) }
+
+    // Saves a step, then moves on to the next one if it saved
+    fun saveAndGoToNextPage(save: suspend () -> Boolean) {
+        if (isSaving) return
+        isSaving = true
         coroutineScope.launch {
-            save()
-            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+            try {
+                if (save()) {
+                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                }
+            } finally {
+                isSaving = false
+            }
         }
     }
 
     val currentPage = pagerState.currentPage
+
+    // The orientation applies from the orientation step on, not before: the intro and the permissions follow the sensor
+    LaunchedEffect(orientation, currentPage == progress.ORIENTATION_PAGE_INDEX) {
+        if (currentPage == progress.ORIENTATION_PAGE_INDEX) setOrientation(orientation)
+    }
     val currentPageAction: PagerAction? = when {
         currentPage < SetupProgress.INTRO_SLIDE_COUNT -> PagerAction(
             label = "Next",
@@ -148,34 +165,31 @@ internal fun SetupPageContent(
 
         currentPage == progress.ORIENTATION_PAGE_INDEX -> PagerAction(
             label = "Next",
-            onClick = { saveAndGoToNextPage(saveOrientation) },
+            enabled = !isSaving,
+            onClick = { saveAndGoToNextPage { saveOrientation(); true } },
         )
 
         currentPage == progress.STORAGE_PAGE_INDEX -> PagerAction(
             label = "Next",
-            onClick = {
-                coroutineScope.launch {
-                    if (saveStorage()) {
-                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                    }
-                }
-            },
+            enabled = !isSaving,
+            onClick = { saveAndGoToNextPage(saveStorage) },
         )
 
         currentPage == progress.RESOLUTION_PAGE_INDEX -> PagerAction(
             label = "Next",
-            enabled = isResolutionReady,
+            enabled = isResolutionReady && !isSaving,
             onClick = {
                 val rotation = resolutionRotation
                 if (currentResolution != null && rotation != null) {
-                    saveAndGoToNextPage { saveResolution(currentResolution, rotation) }
+                    saveAndGoToNextPage { saveResolution(currentResolution, rotation); true }
                 }
             },
         )
 
         currentPage == progress.DURATION_PAGE_INDEX -> PagerAction(
             label = "Next",
-            onClick = { saveAndGoToNextPage(saveDuration) },
+            enabled = !isSaving,
+            onClick = { saveAndGoToNextPage { saveDuration(); true } },
         )
 
         currentPage == progress.FINAL_PAGE_INDEX -> PagerAction(
@@ -284,6 +298,7 @@ private fun Preview() {
             orientationOptions = Orientation.entries,
             orientation = Orientation.Portrait,
             onOrientationChange = {},
+            setOrientation = {},
             saveOrientation = {},
             storageOptions = listOf(VideoStorageLocation.Internal, VideoStorageLocation.RemovableStorage),
             storageLocation = VideoStorageLocation.Internal,

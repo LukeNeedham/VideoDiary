@@ -75,19 +75,14 @@ fun SetupPage(
         )
     }
 
-    val orientation = viewModel.orientation
-
-    LaunchedEffect(orientation) {
-        setOrientation(orientation)
-    }
-
     SetupPageContent(
         requiredPermissions = requiredPermissions,
         acquiredPermissions = acquiredPermissions,
         hasStoragePage = viewModel.isRemovableStorageAvailable,
         orientationOptions = viewModel.orientationOptions,
-        orientation = orientation,
+        orientation = viewModel.orientation,
         onOrientationChange = viewModel::onOrientationChange,
+        setOrientation = setOrientation,
         saveOrientation = viewModel::saveOrientation,
         storageOptions = viewModel.storageOptions,
         storageLocation = viewModel.storageLocation,

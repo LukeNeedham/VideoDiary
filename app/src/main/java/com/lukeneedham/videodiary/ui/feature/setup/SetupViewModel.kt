@@ -17,6 +17,7 @@ import com.lukeneedham.videodiary.ui.permissions.RequiredPermissions
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.seconds
@@ -24,7 +25,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * The state of the whole onboarding flow: the granted permissions, and the choice made on each step (orientation, video
  * storage, resolution, video duration) with what saving it does. The steps are plain slides of the one pager and own
- * nothing: the "Next" button of a step calls the matching `save…` here, and the page moves on when it returns.
+ * nothing: the "Next" button of a step calls the matching `save…` here, and the page moves on when it returns. A save is
+ * never cancelled part way (the page leaving the screen, a rotation): it finishes, so the videos are never half moved.
  */
 class SetupViewModel(
     private val permissionChecker: PermissionChecker,
@@ -64,7 +66,7 @@ class SetupViewModel(
     }
 
     suspend fun saveOrientation() {
-        withContext(ioDispatcher) {
+        withContext(ioDispatcher + NonCancellable) {
             settingsDao.setOrientation(orientation)
         }
     }
@@ -86,7 +88,7 @@ class SetupViewModel(
 
     /** Returns whether the videos are now in the chosen place: if not, [storageError] says why. */
     suspend fun saveStorage(): Boolean {
-        val result = withContext(ioDispatcher) { videosDao.moveVideosTo(storageLocation) }
+        val result = withContext(ioDispatcher + NonCancellable) { videosDao.moveVideosTo(storageLocation) }
         if (result.isFailure) {
             storageError = "Could not use the SD card. Check that it is inserted, or choose internal storage."
         }
@@ -96,7 +98,7 @@ class SetupViewModel(
     // Resolution
 
     suspend fun saveResolution(resolution: Size, rotation: CameraResolutionRotation) {
-        withContext(ioDispatcher) {
+        withContext(ioDispatcher + NonCancellable) {
             coroutineScope {
                 listOf(
                     async { settingsDao.setResolution(resolution) },
@@ -120,7 +122,7 @@ class SetupViewModel(
     }
 
     suspend fun saveDuration() {
-        withContext(ioDispatcher) {
+        withContext(ioDispatcher + NonCancellable) {
             settingsDao.setVideoDuration(durationSeconds.seconds)
         }
     }
