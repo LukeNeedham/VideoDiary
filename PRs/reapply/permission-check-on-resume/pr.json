@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26hX4fY5zh62JJZxhg",
+  "description": "**4 of 4**, split out of #78. Based on #94. **A behaviour change, on its own so it can be accepted or dropped.** It is unrelated to the lint rules.\n\nCI only builds PRs that target `main`, so its build jobs are *skipped* while this PR is based on #94: it is built once it is retargeted.\n\n`Root` checks the permissions again whenever the app comes back to the foreground (`RootCoordinator.onResume()`, from a lifecycle observer in `Root`). A permission revoked in system settings while the app was in the background now blocks the normal UI: the permissions page takes over until the user deals with it.\n\n- **New behaviour:** before, a revoked permission was only noticed on the next launch.\n- **Side effect:** the navigation back stack is dropped when the permissions page takes over, so after granting, the user lands on the Calendar.\n- It also fires on every resume, for instance coming back from the camera or a share sheet; if a permission was revoked meanwhile, the user is moved to the permissions page.\n\nThree files (`Root.kt`, `RootCoordinator.kt`, `CLAUDE.md`). **To check on a device:** revoke the camera permission in system settings and come back to the app. Not run on a device.\n\nThis is the tip of the stack: its tree is that of #78 with `main` merged in, so it passes the conventions checks of ci-workflows.",
+  "testing": [
+    "With all permissions granted, open the app, then go to the system settings, revoke the camera permission and return to the app: the permissions page takes over.",
+    "Grant the permission again from that page: the app continues on the Calendar.",
+    "With all permissions granted, switch to another app and back: the app stays where it was and no permissions page appears."
+  ]
+}
