@@ -47,11 +47,19 @@ NUMBER = re.compile(r"(?<![\w.])\d")
 
 
 class Violation:
-    def __init__(self, path, line, rule, message):
-        self.path, self.line, self.rule, self.message = path, line, rule, message
+    """A violation of a rule. A "warning" is shown but does not fail the check (the new structure rules start as warnings, see
+    checks/structure/severity.py); an "error" (the default) fails it."""
+
+    def __init__(self, path, line, rule, message, severity="error"):
+        self.path, self.line, self.rule, self.message, self.severity = path, line, rule, message, severity
+
+    @property
+    def is_error(self):
+        return self.severity == "error"
 
     def __repr__(self):
-        return f"{self.path}:{self.line}: [{self.rule}] {self.message}"
+        warning = " warning" if self.severity == "warning" else ""
+        return f"{self.path}:{self.line}:{warning} [{self.rule}] {self.message}"
 
 
 def sanitize(text):
@@ -505,9 +513,24 @@ def view_model_rule(relative, clean):
             for match in PLAIN_VIEW_MODEL.finditer(clean)]
 
 
-def check(root, only=None):
+def structure_rules(root, only=None):
+    """The rules of checks/structure/ (pages, ViewModels, UiStates, sheets, previews, top-level functions, the screenshot package), as
+    Violations of this module. They pair the files of the app, so the whole app is read; with [only] just the violations in that file
+    are returned. In a hook (with [only]) a failure of theirs lets the edit through: a hook is never the reason Claude cannot work."""
+    from . import structure
+    from .structure.severity import severity
+    try:
+        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule)) for v in structure.check(root, only)]
+    except Exception:
+        if only:
+            return []
+        raise
+
+
+def check(root, only=None, structure=True):
     """Every violation of the app at [root], as Violations with paths relative to it. With [only], a file of it, just the
-    rules that need nothing else of the app (not `koin-required`)."""
+    rules that need nothing else of the app (not `koin-required`). The structure rules of checks/structure/ are part of it unless
+    [structure] is False (the tests of the rules above, which check small apps that are no apps)."""
     root = Path(root)
     found, uses_koin, has_modules = [], False, False
     for path in ([Path(only)] if only else kotlin_files(root)):
@@ -530,6 +553,8 @@ def check(root, only=None):
             part += file_rules(relative, clean)
             part += koin_rules(relative, clean)
         found += part
+    if structure:
+        found += structure_rules(root, only)
     if only:
         pass
     elif not uses_koin:
@@ -547,5 +572,5 @@ def edited_kotlin_file(event):
 
 def format_violation(violation, on_github=False):
     if on_github:
-        return f"::error file={violation.path},line={violation.line},title={violation.rule}::{violation.message}"
+        return f"::{violation.severity} file={violation.path},line={violation.line},title={violation.rule}::{violation.message}"
     return str(violation)
