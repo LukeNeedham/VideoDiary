@@ -256,6 +256,10 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `sealed interface Route`; each of `XPage`, `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
+- **Toolbar actions are icon buttons, never text buttons** (Material, not iOS): the way back is an arrow icon, the other actions are icons with a
+  `contentDescription`, the main action of a page that adds something is a floating action button and Save is a filled button below the form. Text buttons are fine
+  in a dialog, a sheet, a form or a card, and an icon button is preferred where an icon says it clearly. This is the default: an app's own preference, written in its
+  `CLAUDE.md` outside this block, overrules it.
 - **The wishlist** is the directory `wishlist/`: one Markdown file per feature or change wanted in this app. When you
   are asked to pick up a wishlist item, implement it and **delete its file in the same PR**. Do not add items unasked.
 - **The Stop hook's git warnings** ("unpushed commit(s)", or commits "Unverified" with a `github-actions[bot]` email):
