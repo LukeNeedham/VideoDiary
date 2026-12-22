@@ -1,6 +1,6 @@
 package com.lukeneedham.videodiary.ui.theme
 
-// Only AppTheme wraps Material: NoMaterialTheme
+// lint:ignore no-material-theme: only AppTheme wraps Material
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.darkColors
 import androidx.compose.runtime.Composable
@@ -21,7 +21,7 @@ fun AppTheme(
     val colors = values.colors
     CompositionLocalProvider(LocalAppTheme provides values) {
         // Material components used by the app read this; the app's own code reads AppTheme.current.
-        @Suppress("NoMaterialTheme")
+        // lint:ignore no-material-theme: the one place Material is set up from AppTheme
         MaterialTheme(
             colors = darkColors(
                 primary = colors.accent.background,
