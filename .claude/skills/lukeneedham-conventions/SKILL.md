@@ -103,7 +103,7 @@ below are enough.
   Koin/ViewModel, **a preview for every public or `internal` composable**, however short) and one public composable per file named after it (`CMP-1`).
   A bottom sheet is only ever used inside an `XSheet` composable that puts an `XSheetContent` (own file, own preview, stateless,
   no sheet in it) in the sheet (`SHEET-1`..`5`).
-  An exception needs `// lint:ignore RULE-ID: reason` on the line or above it, and a reason.
+  An exception, of any rule of the check (`PRV-7`, `acronym-naming`, ...), needs `// lint:ignore RULE: reason` on the line or above it, and a reason; `@Suppress` does not silence the check.
 - **Only an `XPage` requests a ViewModel.** `Root` is the root composable, not a page, and holds none: a state-driven `Root`
   (loading, a missing permission, the setup) holds a **`RootCoordinator`** instead, a plain class registered with `single { }`
   and obtained with `koinInject()` (`docs/app-shell.md`).

@@ -25,9 +25,8 @@ for a whole app, `check(root, only=file)` for one file. The CI job (scripts/chec
 - preview-app-theme  a `@Preview` is wrapped in `AppTheme`, or calls a `private` helper of its file that is
 - no-material-theme  `MaterialTheme` is never read: `AppTheme.current`
 
-A declaration can be exempted from `acronym-naming` with `@Suppress("AcronymNaming")` on its line or the one before, a clock
-read from `clock-in-composable` with `@Suppress("ClockInComposable")` and a random from `unseeded-random-in-preview` with
-`@Suppress("UnseededRandomInPreview")`, in the same place or on the function (say why in a comment).
+Any violation, of these rules and of the structure rules alike, is exempted the same way: `// lint:ignore RULE: reason` on its line or
+above it, or above the function for a clock read or a random (checks/ignores.py).
 Tests are checked for `no-android-view-model`, `koin-view-model` and `acronym-naming` only.
 """
 
@@ -50,8 +49,9 @@ class Violation:
     """A violation of a rule. A "warning" is shown but does not fail the check (the new structure rules start as warnings, see
     checks/structure/severity.py); an "error" (the default) fails it."""
 
-    def __init__(self, path, line, rule, message, severity="error"):
+    def __init__(self, path, line, rule, message, severity="error", anchor=0):
         self.path, self.line, self.rule, self.message, self.severity = path, line, rule, message, severity
+        self.anchor = anchor or line  # the first line a lint:ignore may sit above
 
     @property
     def is_error(self):
@@ -338,7 +338,6 @@ DECLARATIONS = [
 def acronym_rule(path, raw, clean):
     """acronym-naming: the names the file declares, and its own file name."""
     found = []
-    raw_lines = raw.splitlines()
     for part in path.name.removesuffix(".kt").split("."):
         if acronym_problem(part):
             found.append(Violation(path, 1, "acronym-naming", f"file name `{path.name}`: write `{lower_acronyms(part)}` "
@@ -351,9 +350,6 @@ def acronym_rule(path, raw, clean):
                 continue
             before = clean[clean.rfind("\n", 0, match.start()) + 1:match.start()]
             if re.search(r"\boverride\b", before):
-                continue
-            nearby = raw_lines[max(line - 2, 0):line]
-            if any("AcronymNaming" in text for text in nearby):
                 continue
             seen.add((name, line))
             found.append(Violation(path, line, "acronym-naming", f"`{name}`: an acronym is an ordinary word in a camel case "
@@ -413,38 +409,30 @@ def function_bodies(clean, pattern):
     return bodies
 
 
-def suppressed(raw_lines, line, name, declaration_line=None, body_line=None):
-    """Whether the line, the one before it, or the annotations of the function it is in (the line before them included)
-    say `@Suppress("<name>")`."""
-    if any(name in text for text in raw_lines[max(line - 2, 0):line]):
-        return True
-    return declaration_line is not None and any(name in text for text in raw_lines[max(declaration_line - 2, 0):body_line])
-
-
 def clock_and_random_rules(path, raw, clean):
     """clock-in-composable and unseeded-random-in-preview."""
-    found, seen, raw_lines = [], set(), raw.splitlines()
+    found, seen = [], set()
     for start, end, declaration in function_bodies(clean, COMPOSABLE_FUN):
         for match in CLOCK_READ.finditer(clean, start, end):
             line = line_of(clean, match.start())
-            if (match.start(), "clock") in seen or suppressed(raw_lines, line, "ClockInComposable", line_of(clean, declaration), line_of(clean, start)):
+            if (match.start(), "clock") in seen:
                 continue
             seen.add((match.start(), "clock"))
             found.append(Violation(path, line, "clock-in-composable",
                                    f"`{match.group().strip()}` reads the clock inside a composable, so a preview or a screenshot changes with the "
                                    "day it is rendered on: read it in the ViewModel and pass it in as a parameter (a clock that the UI needs by "
-                                   "its nature, such as a ticking relative time, takes `@Suppress(\"ClockInComposable\")` and a comment saying why) "
-                                   "(docs/app-conventions.md#clocks-and-randomness-in-composables)"))
+                                   "its nature, such as a ticking relative time, takes `// lint:ignore clock-in-composable: why`) "
+                                   "(docs/app-conventions.md#clocks-and-randomness-in-composables)", anchor=line_of(clean, declaration)))
     for start, end, declaration in function_bodies(clean, PREVIEW_FUN):
         for match in UNSEEDED_RANDOM.finditer(clean, start, end):
             line = line_of(clean, match.start())
-            if (match.start(), "random") in seen or suppressed(raw_lines, line, "UnseededRandomInPreview", line_of(clean, declaration), line_of(clean, start)):
+            if (match.start(), "random") in seen:
                 continue
             seen.add((match.start(), "random"))
             found.append(Violation(path, line, "unseeded-random-in-preview",
                                    f"`{match.group().strip()}` is random in a preview, so it renders differently every time and the previews "
                                    "comparison shows changes that are not changes: use a seeded `Random(3)` "
-                                   "(docs/app-conventions.md#clocks-and-randomness-in-composables)"))
+                                   "(docs/app-conventions.md#clocks-and-randomness-in-composables)", anchor=line_of(clean, declaration)))
     return found
 
 
@@ -468,7 +456,7 @@ def themed_helpers(clean, preview_starts):
 
 def preview_rules(path, raw, clean):
     """preview-naming, preview-app-theme and no-material-theme (docs/app-conventions.md, the skill's Previews)."""
-    found, raw_lines = [], raw.splitlines()
+    found = []
     in_screenshots = "screenshot" in path.parts[:-1]
     previews = function_bodies(clean, PREVIEW_FUN)
     # Not in the screenshot package: a screenshot stands alone, so the `screenshots` job fails on any top-level helper there (docs/screenshots.md)
@@ -479,18 +467,17 @@ def preview_rules(path, raw, clean):
         name = name.group(1) if name else ""
         line = line_of(clean, declaration)
         wanted = SCREENSHOT_NAME if in_screenshots else PREVIEW_NAME
-        if (not wanted.fullmatch(name) or not re.search(r"\bprivate\b", header)) and not suppressed(raw_lines, line, "PreviewNaming"):
+        if not wanted.fullmatch(name) or not re.search(r"\bprivate\b", header):
             how = "`private fun XScreenshot()`, unique in the package" if in_screenshots else "`private fun Preview()`, and `PreviewEmpty`, `PreviewLoading` for more in a file"
             found.append(Violation(path, line, "preview-naming", f"the preview `{name}` is named or declared wrongly: it is {how}"))
         body = clean[start:end]
         wrapped = re.search(r"\bAppTheme\b", body) or any(re.search(rf"\b{helper}\s*\(", body) for helper in themed)
-        if not wrapped and not suppressed(raw_lines, line, "PreviewAppTheme"):
+        if not wrapped:
             found.append(Violation(path, line, "preview-app-theme", f"the preview `{name}` is not wrapped in `AppTheme`: a preview renders the content as the app shows it "
                                    "(outside the screenshot package, a `private` helper of the same file that wraps its content in `AppTheme` and that the preview calls does too)"))
     for match in MATERIAL_THEME.finditer(clean):
         line = line_of(clean, match.start())
-        if not suppressed(raw_lines, line, "NoMaterialTheme"):
-            found.append(Violation(path, line, "no-material-theme", "the app never reads `MaterialTheme`: take colours and typefaces from `AppTheme.current`"))
+        found.append(Violation(path, line, "no-material-theme", "the app never reads `MaterialTheme`: take colours and typefaces from `AppTheme.current`"))
     return found
 
 
@@ -513,6 +500,12 @@ def view_model_rule(relative, clean):
             for match in PLAIN_VIEW_MODEL.finditer(clean)]
 
 
+# The rules of this module, by name (the structure rules have ids, see checks/structure/): what a `lint:ignore` may name besides them
+RULES = ("koin-required", "koin-modules-file", "module-in-object", "koin-wiring-only", "koin-qualifier", "koin-start", "no-android-view-model",
+         "koin-view-model", "clock-in-composable", "unseeded-random-in-preview", "preview-naming", "preview-app-theme", "no-material-theme",
+         "acronym-naming")
+
+
 def structure_rules(root, only=None):
     """The rules of checks/structure/ (pages, ViewModels, UiStates, sheets, previews, top-level functions, the screenshot package), as
     Violations of this module. They pair the files of the app, so the whole app is read; with [only] just the violations in that file
@@ -520,7 +513,7 @@ def structure_rules(root, only=None):
     from . import structure
     from .structure.severity import severity
     try:
-        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule)) for v in structure.check(root, only)]
+        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule), v.anchor) for v in structure.check(root, only, ignore=False)]
     except Exception:
         if only:
             return []
@@ -561,7 +554,21 @@ def check(root, only=None, structure=True):
         found.append(Violation(Path("."), 1, "koin-required", "the app does not use Koin: every app does (docs/new-app.md)"))
     elif not has_modules:
         found.append(Violation(Path("."), 1, "koin-required", "no KoinModules.kt: all the Koin modules live in `object KoinModules`"))
-    return sorted(found, key=lambda v: (str(v.path), v.line, v.rule))
+    return sorted(without_ignored(root, found, only, structure), key=lambda v: (str(v.path), v.line, v.rule))
+
+
+def without_ignored(root, violations, only, structure):
+    """[violations] that no `// lint:ignore RULE: reason` silences, and one violation (IGNORE-1) for each such comment that is malformed
+    (checks/ignores.py). The comments are read in the files that were checked."""
+    from . import ignores
+    from .structure import all_rules
+    from .structure.severity import severity
+    names = [Path(only)] if only else kotlin_files(root)
+    files = [((p.resolve().relative_to(Path(root).resolve()) if only else p.relative_to(root)).as_posix(), p.read_text(errors="replace")) for p in names]
+    known = {*RULES, *(all_rules() if structure else ())}
+    found, problems = ignores.scan(files, known)
+    kept = [v for v in violations if not ignores.silenced(found, Path(v.path).as_posix(), v.rule, v.anchor, v.line)]
+    return kept + [Violation(Path(path), line, ignores.IGNORE_RULE, message, severity(ignores.IGNORE_RULE)) for path, line, message in problems]
 
 
 def edited_kotlin_file(event):

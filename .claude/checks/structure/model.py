@@ -7,14 +7,16 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from .. import ignores as _ignores
 from . import scan as k
 from .roles import page_of, role, sheet_role
 from .violation import Violation
 
+ignores_of, silenced = _ignores.scan, _ignores.silenced
+
 SKIP_DIRS = {"build", ".gradle", ".git", ".idea", ".kotlin", "node_modules", "out"}
 PACKAGE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
 IMPORT = re.compile(r"^\s*import\s+([\w.*]+)", re.M)
-IGNORE = re.compile(r"//\s*lint:ignore\s+([A-Z]+-\d+)\s*(?::\s*(\S.*))?")
 
 RULES = {
     "IGNORE-1": "A lint:ignore names a rule of this list and gives a reason",
@@ -93,21 +95,11 @@ class Context:
         return (f.package, x) in self.by_role[kind]
 
     def apply_ignores(self, rules):
-        """The violations that no `lint:ignore` silences; a malformed one is a violation (IGNORE-1) itself."""
-        ignores = defaultdict(set)  # path -> {(rule, line)}
-        for f in self.all_files:
-            for m in IGNORE.finditer(f.raw):
-                if not f.in_comment(m.start()):
-                    continue
-                line = k.line_of(f.raw, m.start())
-                if m.group(1) not in rules or m.group(1) == "IGNORE-1":
-                    self.add(f, line, "IGNORE-1", f"`{m.group(1)}` is not a rule that can be ignored (docs/conventions-check.md lists them)")
-                elif not m.group(2):
-                    self.add(f, line, "IGNORE-1", f"lint:ignore {m.group(1)} gives no reason: `// lint:ignore {m.group(1)}: why`")
-                else:
-                    ignores[f.path].add((m.group(1), line))
-        return [v for v in self.violations
-                if not any((v.rule, n) in ignores[v.path] for n in range(v.anchor - 1, v.line + 1))]
+        """The violations that no `lint:ignore` silences; a malformed one is a violation (IGNORE-1) itself (checks/ignores.py)."""
+        ignores, problems = ignores_of([(f.path, f.raw) for f in self.all_files], rules)
+        for path, line, message in problems:
+            self.violations.append(Violation(path, line, "IGNORE-1", message))
+        return [v for v in self.violations if not silenced(ignores, v.path, v.rule, v.anchor, v.line)]
 
 
 def checks():
@@ -125,14 +117,16 @@ def all_rules():
     return rules
 
 
-def lint(app_dir):
-    """The violations in the app at [app_dir], sorted."""
-    return run(Context(app_dir))
+def lint(app_dir, ignore=True):
+    """The violations in the app at [app_dir], sorted. With [ignore] False, the `lint:ignore` comments are not applied: checks/conventions.py
+    applies them to the violations of every rule at once."""
+    return run(Context(app_dir), ignore)
 
 
-def run(ctx):
+def run(ctx, ignore=True):
     for module in checks():
         module.check(ctx)
     unique = {(v.path, v.line, v.rule, v.message): v for v in ctx.violations}
     ctx.violations = list(unique.values())
-    return sorted(ctx.apply_ignores(all_rules()), key=lambda v: (v.path, v.line, v.rule))
+    kept = ctx.apply_ignores(all_rules()) if ignore else ctx.violations
+    return sorted(kept, key=lambda v: (v.path, v.line, v.rule))
