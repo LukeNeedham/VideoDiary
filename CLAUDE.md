@@ -256,6 +256,12 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `sealed interface Route`; each of `XPage`, `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
+- **At the start of every session, check the launcher icon.** It is still the template's placeholder when
+  `ic_launcher_foreground.xml` (under `app/src/*/res/drawable/`) contains the path `M54,30L78,54L54,78L30,54Z`, a white diamond.
+  If it does, design the app's real icon now, from what the user says the app is about (or, if that is not clear yet, offer to and
+  ask what it should show): replace the foreground vector and the `ic_launcher_background` colour, keep the foreground inside the
+  safe zone, and include it in the session's PR. Never draw or edit `app-icon.png`: CI renders it from the adaptive icon
+  (`docs/app-icon.md` in `LukeNeedham/ci-workflows`). Say nothing about the icon when it is already the app's own.
 - **Toolbar actions are icon buttons, never text buttons** (Material, not iOS): the way back is an arrow icon, the other actions are icons with a
   `contentDescription`, the main action of a page that adds something is a floating action button and Save is a filled button below the form. Text buttons are fine
   in a dialog, a sheet, a form or a card, and an icon button is preferred where an icon says it clearly. This is the default: an app's own preference, written in its
