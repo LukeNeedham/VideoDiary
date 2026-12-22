@@ -11,7 +11,7 @@ there. The same goes for the callers in `.github/workflows/`.
 
 The long guides are in that repo's `docs/`: `new-app.md` (read first when starting an app), `setup.md`,
 `app-config.md`, `app-icon.md`, `readme.md` (the README layout and `readme.yml`), `pages.md` (`XPage` and
-`XPageContent`), `app-shell.md` (`MainActivity`, `Root`, navigation), `networking.md` (Ktor/OkHttp, DTOs, the network log), `screenshots.md` (the README screenshots), `app-conventions.md`, `library.md`,
+`XPageContent`), `app-shell.md` (`MainActivity`, `Root`, navigation), `networking.md` (Ktor/OkHttp, DTOs, the network log), `conventions-check.md` (the rules CI checks on the code), `screenshots.md` (the README screenshots), `app-conventions.md`, `library.md`,
 `using-the-library.md`, `consuming-apps.md`, `wishlist.md` (the wishlist directory) and `create-app.md` (how a new app repo is created) and `hooks-and-checks.md` (the Claude Code hooks of the app and the checks they share with CI). If you can reach GitHub, read the relevant page; otherwise the rules
 below are enough.
 
@@ -95,6 +95,18 @@ below are enough.
   (`XPage.kt`, `XPageContent.kt` with the previews, `XViewModel.kt`, `XUiState.kt`). Never `XScreen`, `XContent` or `XView`. **The route is always
   `Route.X`**, a member of the one `sealed interface Route : NavKey` in `Route.kt` (`Route.Home` is `HomePage`:
   `Route.Home -> HomePage(...)` in `Router`; never `HomeNavKey`, `HomeKey` or `HomeRoute`).
+- **The same job checks the page rules** (each error names its rule id on the line):
+  files and names (`PAGE-1`..`4`), `XPage` calls `XPageContent` once and draws nothing, `XPageContent` is stateless
+  (`PAGE-5`, `6`), a ViewModel is requested only in its own `XPage` as `XViewModel`, by one page, never activity/nav-graph
+  scoped, never a Koin `single`, never holding another ViewModel, no `SharedFlow` (`VM-1`..`7`), an immutable `UiState` with
+  no `Flow` (`UI-1`..`3`), previews (`PRV-1`..`7`: `private fun Preview()` in `XPageContent.kt`, in `AppTheme`, no
+  Koin/ViewModel, **a preview for every public or `internal` composable**, however short) and one public composable per file named after it (`CMP-1`).
+  A bottom sheet is only ever used inside an `XSheet` composable that puts an `XSheetContent` (own file, own preview, stateless,
+  no sheet in it) in the sheet (`SHEET-1`..`5`).
+  An exception needs `// lint:ignore RULE-ID: reason` on the line or above it, and a reason.
+- **Only an `XPage` requests a ViewModel.** `Root` is the root composable, not a page, and holds none: a state-driven `Root`
+  (loading, a missing permission, the setup) holds a **`RootCoordinator`** instead, a plain class registered with `single { }`
+  and obtained with `koinInject()` (`docs/app-shell.md`).
 - **README screenshots live in one package, `<app package>.screenshot`, in `src/debug`** (`src/androidDebug` in a Kotlin Multiplatform app): a file per page that has
   some, named after the page (`HomePage.kt`; more previews = more screenshots, no file = none). Each screenshot is a
   **private `@Preview` composable that owns its mock data** inside its body and renders `HomePageContent` with it
@@ -111,7 +123,7 @@ below are enough.
 ## Architecture
 - **The app shell is defined in one doc, `docs/app-shell.md`, for new apps and for migrating existing ones.** Single
   activity, always **`MainActivity`** (never another name, a second activity or fragments), which only calls
-  `setContent { Root(...) }` and may hand `Root` what only the activity can provide (a deep link, a permission callback); `Root` (`Root.kt`) sets up `AppTheme`, `ProvideDebugSettings` and the other app-wide providers,
+  `setContent { Root(...) }` and may hand `Root` what only the activity can provide (a deep link, a permission callback); `Root` (`Root.kt`, the root composable; it may be state driven through a `RootCoordinator`) sets up `AppTheme`, `ProvideDebugSettings` and the other app-wide providers,
   then calls `AppNavigation` (owns the `backStack` and the `NavDisplay`; only `Root` calls it); `Router` is the
   exhaustive `when (route)` with one `XPage(...)` per `Route` member, **no `else`**, and the common actions as local
   functions (`navigateTo(route)`, `onBack()`; branches pass `::onBack`, never `backStack.add(...)`); `routeEntryProvider`
@@ -146,13 +158,18 @@ below are enough.
 - **Naming: an acronym is an ordinary word in camel case** (`docs/app-conventions.md#naming`): `IosSdkManager`, not `iOSSDKManager`;
   `HttpClient`, `parseJson`, `UserDto`, `UiState`, `userId`, never `HTTPClient`, `parseJSON`, `UserDTO`, `UIState`, `userID`. Only a name a library
   or platform API fixes (an override, `Dispatchers.IO`) keeps its spelling.
+- **No top-level functions** (`docs/app-conventions.md#no-top-level-functions`, `TOP-1`): a function is a member of a class or an `object`; only extension
+  functions, composables (previews included) and what the platform needs there (`expect`/`actual`/`external` functions, `main`) are top-level.
+  App logic goes in the class that owns it (repository, ViewModel) or an `object` named for what it does (`object CalendarDayIndex`), a
+  `private` helper in a `private object` of the file. **An extension is only for something generic** (`fun String?.orDash()`: a
+  standard or library type, usable in any app), never a way around an object (no `List<Day>.resolveIndex()` for this app's days). CI cannot tell; hold to it.
 - **No all-caps names** (`docs/app-conventions.md#naming`), in game code too: enum entries are upper camel case (`GamePhase.GameOver`), and
   constants are camel case like any property (`const val maxRetries = 3`, `SnakeTuning.speed`), never `SCREAMING_SNAKE_CASE`. Only a name a
   library or platform API fixes keeps its spelling (`Dispatchers.IO`).
 - **Small classes with one job**: no God classes for engines, worlds or managers. Split by responsibility and let a thin class step the
   parts in order (`docs/app-conventions.md#naming`).
 - **CI checks these rules.** The `conventions` job of every PR fails on a Koin module that configures, a `KoinModules.kt` or `KoinQualifier.kt` with more than its
-  object, an `AndroidViewModel`, a plain androidx `viewModel()`, a string qualifier, or an acronym in capitals in a name, a clock read inside a composable (the ViewModel reads it and passes it down), or unseeded randomness in a preview (`docs/conventions-check.md`, `docs/app-conventions.md#clocks-and-randomness-in-composables`). Run it with
+  object, an `AndroidViewModel`, a plain androidx `viewModel()`, a string qualifier, or an acronym in capitals in a name, a clock read inside a composable (the ViewModel reads it and passes it down), or unseeded randomness in a preview (`docs/conventions-check.md`, `docs/app-conventions.md#clocks-and-randomness-in-composables`), as well as the page, ViewModel, UiState, sheet, preview and top-level function rules below (`PAGE-*`, `VM-*`, `UI-*`, `SHEET-*`, `PRV-*`, `CMP-1`, `TOP-1`, `SHOT-*`, with `// lint:ignore RULE-ID: reason` for a real exception). Run it with
   `python3 scripts/check_conventions.py <app>` from `LukeNeedham/ci-workflows`.
 - **Coil 3 for image loading** (`io.coil-kt.coil3:coil-compose`, not Coil 2.x, Glide or Picasso): `AsyncImage`
   for files, URIs and URLs. Add `coil-network-okhttp` only if the app loads images over the network.
@@ -176,12 +193,15 @@ below are enough.
   local, **grouped**: the colours are in its `colors` (`AppTheme.current.colors.border`, nested class `AppThemeValues.Colors`), the typefaces are in `typefaces` (`AppTheme.current.typefaces.body`, nested class `AppThemeValues.Typefaces`, fields named for their use: `body`, `title`, `poem`; one field when there is one typeface). Only the colours differ between light and dark: `LightColors.kt` / `DarkColors.kt` are instances of `AppThemeValues.Colors`, and the typefaces are built once in `AppTheme` (never a `LightAppThemeValues` and `DarkAppThemeValues`). **Group colours that belong together, to any depth**: as soon as two colours share a name prefix or are used for the same component they go in a nested group named for it (`colors.slider.thumb`, `colors.card.background`, `colors.card.text`), a lone colour stays flat, and groups sit next to plain colours with no limit on depth (`colors.app.destination.slider.thumb`). Name a colour for what it draws (`background`, `border`, `text`, `icon`; `content` only for both): general text is `colors.text.primary` / `colors.text.secondary`, a component's text is in its group. A second surface that must stay independent of the first (a keyboard, a widget) is a group too (`colors.app`, `colors.keyboard`). `LightColors.kt` / `DarkColors.kt` hold one `Colors` instance with an instance of each group inside. **`AppThemeValues.kt` only defines**: only data classes (no function, no companion), nothing from the rest of the app (no import but Compose types, and no other type of its package), and `Colors` holds colour values only, so the logic that picks or computes a colour is in the code that uses it.
   **Its colours are named for their use** (`card`, `border`, `text.primary`, `accent.background`, `status.failed`), never for a Material slot
   (`primary`, `onPrimary`, `surface`, `onSurface`, `outline`, `error`): add a name for a new meaning, even if the value repeats another's.
-- **One composable per file with its `@Preview`** (fake `UiState`, wrapped in `AppTheme`), and a preview for
-  every composable; trivial ones can sit next to their parent and skip both. With several previews in a file, one `private` helper of the file may wrap the content in `AppTheme` and each preview call it, instead of repeating the wrapper (not in the `screenshot` package: each screenshot wraps `AppTheme` itself).
+- **One composable per file with its `@Preview`** (fake `UiState`, wrapped in `AppTheme`). **Every public or `internal`
+  composable has a preview, and a new composable is written together with its preview** (a changed one gets its preview
+  updated); the camera, a video and the like are mocked in it. Exempt: a composable that returns a value, `Root`,
+  `AppNavigation`, `Router` and `AppTheme`; one that draws nothing takes a `lint:ignore PRV-7` and a reason; a `private`
+  helper needs none. With several previews in a file, one `private` helper of the file may wrap the content in `AppTheme` and each preview call it, instead of repeating the wrapper (not in the `screenshot` package: each screenshot wraps `AppTheme` itself).
 - **Previews:** a preview is a `private fun Preview()` in the file of its composable; with several in a file, the main
   one is `Preview` and the others `Preview` plus a differentiator (`PreviewEmpty`, `PreviewLoading`). (The `screenshot`
   package is the exception: `XScreenshot`, unique across the package.)
-- **One-off events** go through a `Channel` exposed as a `Flow` (`receiveAsFlow()`), never in `UiState`.
+- **One-off events** go through a `private` `Channel(Channel.BUFFERED)` exposed as a `Flow` (`receiveAsFlow()`), never in `UiState`: buffered so an event sent while the UI is not collecting waits for it; sent with `send` from a coroutine (`trySend` only where you cannot suspend).
 - **Touch targets** at least 48dp by 48dp for anything clickable: `Modifier.minimumInteractiveComponentSize()`.
 - **Toolbar actions are icon buttons, never text buttons** (a Material top app bar, not an iOS one): the way back is an arrow icon, the other actions
   are icons with a `contentDescription` from `strings.xml`, the main action of a page that adds something is a floating action button, and Save is a filled

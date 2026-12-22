@@ -23,11 +23,18 @@ def main():
         violations = conventions.check(os.environ.get("CLAUDE_PROJECT_DIR") or ".", only=path)
     except ValueError:  # not JSON, or a file outside the project
         return 0
-    for v in violations:
+    errors = [v for v in violations if v.is_error]
+    warnings = [v for v in violations if not v.is_error]
+    for v in errors:
         print(v, file=sys.stderr)
-    if violations:
+    if errors:
         print("These break the conventions of the app (docs/conventions-check.md): fix them now.", file=sys.stderr)
-    return 2 if violations else 0
+        return 2
+    if warnings:
+        # Not a block: Claude is told, and the edit stays
+        text = "\n".join(str(v) for v in warnings) + "\nThese are warnings of the conventions of the app (docs/conventions-check.md): they do not fail CI yet, but write new code so that it follows them."
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}}))
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())

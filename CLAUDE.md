@@ -256,6 +256,15 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `sealed interface Route`; each of `XPage`, `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
+- **Every public or `internal` composable has a preview: when you add a composable, write its preview with it, and
+  when you change one, update its preview** (the camera, a video and the like are mocked in it; a `private` helper needs none).
+- **Only an `XPage` requests a ViewModel**; `Root` holds a `RootCoordinator` (a plain class, a Koin `single`) and not a ViewModel.
+  A function is a member of a class or an `object`: only extension functions (for something generic), composables and what
+  the platform needs at the top level (`expect`/`actual`/`external`, `main`) are top-level.
+- **The page, ViewModel, UiState, sheet, preview and top-level function rules** are checked by the `conventions` job: a rule that is promoted fails
+  the PR, the others show as warnings on it (and to you, after an edit) until the apps follow them. Write new code to follow all of them. The message names a
+  rule id such as `VM-2`, listed in `docs/conventions-check.md` of `LukeNeedham/ci-workflows` and in the skill. Fix the code; only a
+  real exception gets `// lint:ignore RULE-ID: reason`.
 - **At the start of every session, check the launcher icon.** It is still the template's placeholder when
   `ic_launcher_foreground.xml` (under `app/src/*/res/drawable/`) contains the path `M54,30L78,54L54,78L30,54Z`, a white diamond.
   If it does, design the app's real icon now, from what the user says the app is about (or, if that is not clear yet, offer to and
