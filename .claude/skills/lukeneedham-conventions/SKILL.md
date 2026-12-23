@@ -189,6 +189,16 @@ below are enough.
   log). An app with no networking: none of this applies.
 - Libraries: `kotlinx.serialization`, Room (structured data), DataStore (settings, never `SharedPreferences`),
   Ktor client with the OkHttp engine (networking, see above), `kotlinx-datetime`, Media3 (audio/video).
+- **Room opens a newer database too** (`docs/app-conventions.md#room-databases-open-a-newer-version-too`): builds of other branches with a higher
+  database version get installed over each other, and a build that meets a database newer than its code must not crash
+  (`A migration from 5 to 4 was required but not found`). Every schema change is written both ways: the `Migration(n - 1, n)` up, and in
+  the app's `XDowngrade` object (**registered only in a debug build**, `if (BuildConfig.DEBUG)`, never in a release build, because it drops
+  data; it is registered with `addMigrations(..., *XDowngrade.migrations())`) the migrations from each of the next 20
+  versions down to the app's own, which rebuild every table as the current entities describe it (copy the common columns, drop the rest).
+  Change its `CREATE TABLE` in the same PR as the entity: never raise the version without it. The version is one `const val`. Never
+  `fallbackToDestructiveMigration*`. A stored value the build does not know (an enum name another branch added) falls back to a default and
+  is logged: a row that fails to decode must never vanish from the lists. Because the downgrade drops data, the database file (with its `-wal` and `-shm`) is **copied aside before Room opens it** when its version is higher
+  than the app's, and a unit test keeps the `CREATE TABLE` columns the same as the entity's.
 - **All text in `strings.xml`**, none hard-coded (including content descriptions).
 - **Own `AppTheme`**, a hand-made composition local holding colours and typefaces. Never read `MaterialTheme`
   in the app; always `AppTheme.current`. No fixed text-style scale: set font size and line height inline in

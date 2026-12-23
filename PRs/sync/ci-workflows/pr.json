@@ -1,5 +1,5 @@
 {
   "type": "ci",
   "automerge": true,
-  "description": "Keeps this repo in line with [`LukeNeedham/ci-workflows`](https://github.com/LukeNeedham/ci-workflows): the Claude skill, the workflow callers and the managed block in `CLAUDE.md`.\n\nChanged:\n- `.claude/checks/generated.py`\n- `PRs/sync/ci-workflows/pr.json`\n\nThe callers hold no settings: every kmp project is built the same way (`docs/app-config.md` in ci-workflows). This PR is opened and updated by ci-workflows' `sync_apps.yml`; it stays one PR (`sync/ci-workflows`) until it is merged."
+  "description": "Keeps this repo in line with [`LukeNeedham/ci-workflows`](https://github.com/LukeNeedham/ci-workflows): the Claude skill, the workflow callers and the managed block in `CLAUDE.md`.\n\nChanged:\n- `.claude/skills/lukeneedham-conventions/SKILL.md`\n- `PRs/sync/ci-workflows/pr.json`\n\nThe callers hold no settings: every kmp project is built the same way (`docs/app-config.md` in ci-workflows). This PR is opened and updated by ci-workflows' `sync_apps.yml`; it stays one PR (`sync/ci-workflows`) until it is merged."
 }
