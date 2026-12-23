@@ -45,10 +45,10 @@ below are enough.
 - A PR that changes no Android source file (only `docs/`, `.claude/`, or Markdown outside a `src/` folder) is not built, so it has no APK and no AppHub comment from CI.
 - CI's own commits (generated screenshots, icon and README) are pushed with the owner's `GENERATED_COMMIT_TOKEN` when the app has it, and are not built again.
 - Debug mode always comes from `BuildConfig.DEBUG`.
-- Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/apphub/pr/<id>/<number>`,
+- Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>`,
   also at the top of the PR description, which CI generates; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, never the repo name) into the chat as soon as the PR is open, without waiting for the build, and not the
   APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
-  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
+  the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
   `docs/pr-description.md`): **never write or edit the PR description by hand**, it is overwritten on every push and build. Commit
   `PRs/<branch>/pr.json` (`session` link, `description` and `testing`: a list of steps, without numbers, for a manual tester, assuming the updated app is installed; when the change changes, edit only the steps that changed and keep the others word for word, because AppHub remembers a tick by the step's exact text) instead.
 - **Claude Code hooks block some edits** (`.claude/hooks/`, synced): an edit of a source file until this skill has been read in the session; of a generated or
@@ -207,6 +207,7 @@ below are enough.
   are icons with a `contentDescription` from `strings.xml`, the main action of a page that adds something is a floating action button, and Save is a filled
   button below the form. Text buttons are fine in a dialog, a sheet, a form or a card, and by default an icon button is preferred wherever an icon says it
   clearly. This is the default: an app can overrule it in its own `CLAUDE.md` (outside the managed block), and the app's own preference wins (`docs/app-conventions.md#toolbar-actions-are-icon-buttons`).
+- **Deep links** are always `https://www.lukeneedham.com/applink/<app>/<path>` (`<app>` is the AppHub id), an `autoVerify` `VIEW` filter with `pathPrefix="/applink/<app>/"`, and the app listed in `assetlinks.json` of the `PersonalWebsite` repo; never a custom scheme, except a redirect URI that a third party owns (`docs/app-conventions.md#deep-links`).
 - **Release builds are minified** (`isMinifyEnabled = true`, `isShrinkResources = true`) with keep rules.
 
 ## Shared library (`com.lukeneedham:common`)
