@@ -127,7 +127,7 @@ below are enough.
 ## Architecture
 - **The app shell is defined in one doc, `docs/app-shell.md`, for new apps and for migrating existing ones.** Single
   activity, always **`MainActivity`** (never another name, a second activity or fragments), which only calls
-  `setContent { Root(...) }` and may hand `Root` what only the activity can provide (a deep link, a permission callback); `Root` (`Root.kt`, the root composable; it may be state driven through a `RootCoordinator`) sets up `AppTheme`, `ProvideDebugSettings` and the other app-wide providers,
+  `setContent { Root(...) }` and may hand `Root` what only the activity can provide (a deep link, a permission callback); `Root` (`Root.kt`, the root composable; it may be state driven through a `RootCoordinator`) sets up `AppTheme`, `DebugRoot` and the other app-wide providers,
   then calls `AppNavigation` (owns the `backStack` and the `NavDisplay`; only `Root` calls it); `Router` is the
   exhaustive `when (route)` with one `XPage(...)` per `Route` member, **no `else`**, and the common actions as local
   functions (`navigateTo(route)`, `onBack()`; branches pass `::onBack`, never `backStack.add(...)`); `routeEntryProvider`
@@ -232,7 +232,7 @@ below are enough.
   The debug page's AppHub button needs nothing from the app: the sync writes the app's AppHub id as the asset `apphub-id.txt`.
 - Use `Logger.d/i/w/e`, never `Log` or `println`, and log caught failures instead of swallowing them.
 - The debug pages are optional. An app that shows them wraps the UI in
-  `ProvideDebugSettings(theme = AppTheme.current.toDebugTheme())`, inside `AppTheme` (the library uses no Material:
+  `DebugRoot(theme = AppTheme.current.toDebugTheme())` once at the root, inside `AppTheme` (it also shows, in a debug build only, the PR's branch and a button that opens it in AppHub on every page: never rely on its size or place; the library uses no Material:
   the app maps `AppTheme` to a `DebugTheme` in one function), adds `DebugPage`, `LogsPage` and `CrashesPage` to
   navigation (an app with network calls also adds `NetworkPage`, passes `onOpenNetwork` to `DebugPage` and adds
   `NetworkLogInterceptor()` to its OkHttp client or Ktor OkHttp `engine { }`), and puts a `DebugButton` on a settings page (never a floating button). The library's `DebugPage` shows
