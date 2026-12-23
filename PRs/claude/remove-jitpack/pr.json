@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241zUgyjweL5WnH9Zo",
+  "description": "Removes the JitPack repository (`www.jitpack.io`) from `settings.gradle.kts`. No dependency of the app comes from JitPack: none of its dependencies has a `com.github.*` group, and the build resolves everything from Google, Maven Central and the shared library's repository. Left in, Gradle asked JitPack for every artifact it looked for, which only added requests and a way to fail where JitPack is not reachable.",
+  "testing": [
+    "Build the app (`./gradlew assembleDebug`) from a clean checkout: it builds and resolves its dependencies as before.",
+    "Open the app and use it as usual: nothing changes."
+  ]
+}
