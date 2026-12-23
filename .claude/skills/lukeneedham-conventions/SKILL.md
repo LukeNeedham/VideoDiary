@@ -16,7 +16,7 @@ The long guides are in that repo's `docs/`: `new-app.md` (read first when starti
 below are enough.
 
 ## Project
-- Kotlin only, Gradle Kotlin DSL, Gradle wrapper. **Every** dependency and plugin is in the version catalog (`gradle/libs.versions.toml`) and used as `libs.…`: never an inline version string, never `buildSrc`.
+- Kotlin only, Gradle Kotlin DSL, Gradle wrapper. **Every** dependency and plugin is in the version catalog (`gradle/libs.versions.toml`) and used as `libs.…`: never an inline version string, never `buildSrc`. The `conventions` job checks it (`catalog-*`, `no-inline-dependency`, `no-inline-plugin`, `no-version-constant`): a plugin is `alias(libs.plugins.x)`, never `id("...")`, a library has `version.ref`, and `common` is a `[versions]` entry plus the library `common = { module = "com.lukeneedham:common", version.ref = "common" }`.
 - Package `com.lukeneedham.<app>` for both `namespace` and `applicationId`. App module is `:app`.
 - AGP 8.13.2, Kotlin 2.2.21, Gradle 8.14.3 (bump together); `compileSdk`/`targetSdk` 36; `minSdk` 23+; JDK 17.
 - **Commit a debug keystore** at `app/debug.keystore` (alias `androiddebugkey`, password `android`) and

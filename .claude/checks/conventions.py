@@ -548,6 +548,9 @@ def check(root, only=None, structure=True):
         found += part
     if structure:
         found += structure_rules(root, only)
+    if not only:
+        from checks import catalog  # the Gradle files of the app, not its Kotlin: docs/conventions-check.md
+        found += catalog.check(root, Violation)
     if only:
         pass
     elif not uses_koin:
