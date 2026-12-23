@@ -1,0 +1,8 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24ZmBWkpe2DAKGCFsp",
+  "description": "Moves the app onto `common` 2.0.0, a breaking release because of one change in the library's WebView screen (`WebViewScreen` now takes a required `debugButton`; [ci-workflows#136](https://github.com/LukeNeedham/ci-workflows/pull/136)). This app does not use the library's WebView classes (`WebViewScreen`, `WebViewHost`: none appear in its source), so nothing else changes: only `common` in `gradle/libs.versions.toml`.\n\nFixes #151",
+  "testing": [
+    "Open the app and check it starts and works as before."
+  ]
+}
