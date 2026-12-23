@@ -335,7 +335,7 @@ DECLARATIONS = [
 ]
 
 
-def acronym_rule(path, raw, clean):
+def acronym_rule(path, clean):
     """acronym-naming: the names the file declares, and its own file name."""
     found = []
     for part in path.name.removesuffix(".kt").split("."):
@@ -409,7 +409,7 @@ def function_bodies(clean, pattern):
     return bodies
 
 
-def clock_and_random_rules(path, raw, clean):
+def clock_and_random_rules(path, clean):
     """clock-in-composable and unseeded-random-in-preview."""
     found, seen = [], set()
     for start, end, declaration in function_bodies(clean, COMPOSABLE_FUN):
@@ -454,7 +454,7 @@ def themed_helpers(clean, preview_starts):
     return names
 
 
-def preview_rules(path, raw, clean):
+def preview_rules(path, clean):
     """preview-naming, preview-app-theme and no-material-theme (docs/app-conventions.md, the skill's Previews)."""
     found = []
     in_screenshots = "screenshot" in path.parts[:-1]
@@ -509,11 +509,11 @@ RULES = ("koin-required", "koin-modules-file", "module-in-object", "koin-wiring-
 def structure_rules(root, only=None):
     """The rules of checks/structure/ (pages, ViewModels, UiStates, sheets, previews, top-level functions, the screenshot package), as
     Violations of this module. They pair the files of the app, so the whole app is read; with [only] just the violations in that file
-    are returned. In a hook (with [only]) a failure of theirs lets the edit through: a hook is never the reason Claude cannot work."""
+    are returned, before the `lint:ignore` comments (without_ignored). In a hook (with [only]) a failure of theirs lets the edit through: a hook is never the reason Claude cannot work."""
     from . import structure
     from .structure.severity import severity
     try:
-        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule), v.anchor) for v in structure.check(root, only, ignore=False)]
+        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule), v.anchor) for v in structure.check(root, only)]
     except Exception:
         if only:
             return []
@@ -539,10 +539,10 @@ def check(root, only=None, structure=True):
             part.append(Violation(relative, line_of(clean, match.start()), "no-android-view-model",
                                   "`AndroidViewModel` is banned: extend `ViewModel` and take the dependencies as constructor parameters"))
         part += view_model_rule(relative, clean)
-        part += acronym_rule(relative, raw, clean)
+        part += acronym_rule(relative, clean)
         if not is_test(relative):
-            part += clock_and_random_rules(relative, raw, clean)
-            part += preview_rules(relative, raw, clean)
+            part += clock_and_random_rules(relative, clean)
+            part += preview_rules(relative, clean)
             part += file_rules(relative, clean)
             part += koin_rules(relative, clean)
         found += part

@@ -6,6 +6,8 @@ file. A comment that names no rule of the check, or gives no reason, silences no
 
 import re
 
+from .structure import scan as k
+
 IGNORE = re.compile(r"//\s*lint:ignore\s+([\w-]+)\s*(?::\s*(\S.*))?")
 IGNORE_RULE = "IGNORE-1"
 
@@ -13,7 +15,6 @@ IGNORE_RULE = "IGNORE-1"
 def scan(files, rules):
     """The ignores in [files], a list of (path, raw text), for the rule ids in [rules]: ({path: {(rule, line)}}, problems), the
     problems being (path, line, message) of the comments that are malformed (not in a comment, such as in a string, is not one)."""
-    from .structure import scan as k  # here and not above: checks/structure/model.py imports this module
     ignores, problems = {}, []
     for path, raw in files:
         spans = k.comment_spans(raw)

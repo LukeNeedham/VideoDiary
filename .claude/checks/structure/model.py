@@ -1,5 +1,5 @@
-"""What the structure rules share: the Kotlin files of an app, a violation, the `lint:ignore` comments that silence one, and the run
-that goes through all of them (docs/conventions-check.md)."""
+"""What the structure rules share: the Kotlin files of an app, a violation, and the run that goes through all of them
+(docs/conventions-check.md). The `lint:ignore` comments that silence a violation are read by checks/ignores.py, for every rule at once."""
 
 import bisect
 import os
@@ -7,12 +7,9 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from .. import ignores as _ignores
 from . import scan as k
 from .roles import page_of, role, sheet_role
 from .violation import Violation
-
-ignores_of, silenced = _ignores.scan, _ignores.silenced
 
 SKIP_DIRS = {"build", ".gradle", ".git", ".idea", ".kotlin", "node_modules", "out"}
 PACKAGE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
@@ -94,14 +91,6 @@ class Context:
     def has(self, kind, f, x):
         return (f.package, x) in self.by_role[kind]
 
-    def apply_ignores(self, rules):
-        """The violations that no `lint:ignore` silences; a malformed one is a violation (IGNORE-1) itself (checks/ignores.py)."""
-        ignores, problems = ignores_of([(f.path, f.raw) for f in self.all_files], rules)
-        for path, line, message in problems:
-            self.violations.append(Violation(path, line, "IGNORE-1", message))
-        return [v for v in self.violations if not silenced(ignores, v.path, v.rule, v.anchor, v.line)]
-
-
 def checks():
     """The modules with rules, each with a `RULES` dict (id -> what it demands) and a `check(ctx)` that adds violations."""
     from . import pages, previews, screenshots, sheets, toplevel, viewmodels
@@ -117,16 +106,15 @@ def all_rules():
     return rules
 
 
-def lint(app_dir, ignore=True):
-    """The violations in the app at [app_dir], sorted. With [ignore] False, the `lint:ignore` comments are not applied: checks/conventions.py
-    applies them to the violations of every rule at once."""
-    return run(Context(app_dir), ignore)
+def lint(app_dir):
+    """The violations in the app at [app_dir], sorted, before any `lint:ignore` silences one: checks/conventions.py applies the comments to
+    the violations of every rule at once."""
+    return run(Context(app_dir))
 
 
-def run(ctx, ignore=True):
+def run(ctx):
     for module in checks():
         module.check(ctx)
     unique = {(v.path, v.line, v.rule, v.message): v for v in ctx.violations}
     ctx.violations = list(unique.values())
-    kept = ctx.apply_ignores(all_rules()) if ignore else ctx.violations
-    return sorted(kept, key=lambda v: (v.path, v.line, v.rule))
+    return sorted(ctx.violations, key=lambda v: (v.path, v.line, v.rule))
