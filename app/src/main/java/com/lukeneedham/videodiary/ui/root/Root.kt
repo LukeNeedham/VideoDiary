@@ -72,7 +72,7 @@ fun Root(
             .background(Color.White)
     ) {
         AppTheme {
-            // Every app wraps its content in ProvideDebugSettings, even without a debug setting to read.
+            // Every app wraps its content in DebugRoot, even without a debug setting to read.
             ProvideAppDebugSettings {
                 when (coordinator.state) {
                     RootState.Loading -> {

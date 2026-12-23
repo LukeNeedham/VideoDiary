@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23QypZ9hZYsrocSfo7",
+  "description": "Uses the new `DebugRoot` of the shared library (common 2.1.0) at the root of the app instead of `ProvideDebugSettings`. In a debug build every page now has a thin bar at the top with the name of the PR's branch and a round button that opens the PR in AppHub; a release build looks exactly as before. `DebugRoot` provides the debug settings itself, so nothing else changes.",
+  "testing": [
+    "Open a PR debug build of the app.",
+    "Check that every page has a thin bar at the top with the name of the PR's branch on the left, on one line.",
+    "Tap the round AppHub button on the right of the bar: the PR's page opens in AppHub.",
+    "Check that the bar sits below the status bar and the page below has no extra gap at the top."
+  ]
+}

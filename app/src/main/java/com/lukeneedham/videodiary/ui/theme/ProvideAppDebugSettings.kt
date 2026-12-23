@@ -2,7 +2,7 @@ package com.lukeneedham.videodiary.ui.theme
 
 import androidx.compose.runtime.Composable
 import com.lukeneedham.common.ui.DebugTheme
-import com.lukeneedham.common.ui.ProvideDebugSettings
+import com.lukeneedham.common.ui.DebugRoot
 
 internal fun AppThemeValues.toDebugTheme() = DebugTheme(
     background = colors.background,
@@ -18,12 +18,12 @@ internal fun AppThemeValues.toDebugTheme() = DebugTheme(
 )
 
 /**
- * [ProvideDebugSettings] with the shared library's debug pages themed to match the app's theme.
+ * [DebugRoot] with the shared library's debug pages themed to match the app's theme.
  * Place it inside [AppTheme], since it reads the colours and font from there.
  */
 @Composable
 fun ProvideAppDebugSettings(content: @Composable () -> Unit) {
-    ProvideDebugSettings(
+    DebugRoot(
         theme = AppTheme.current.toDebugTheme(),
         content = content,
     )
