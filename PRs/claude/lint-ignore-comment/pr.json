@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj27eEeSTHwkwy2xhgJc",
+  "description": "ci-workflows #132 made `// lint:ignore RULE: reason` the only way to silence the conventions check, so `@Suppress(\"NoMaterialTheme\")` and `@Suppress(\"ClockInComposable\")` no longer work. Without this, the `conventions` job fails on the lines they sat on.\n\nEach `@Suppress` is now a `// lint:ignore <rule>: <reason>` comment with the reason it already had. No behaviour changes.",
+  "testing": [
+    "Nothing to check by hand: only comments changed, and the app behaves as before.",
+    "Run `python3 path/to/ci-workflows/scripts/check_conventions.py .` in the app: it reports 0 violations (warnings stay)."
+  ]
+}
