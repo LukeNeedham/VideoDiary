@@ -265,9 +265,10 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   the PR, the others show as warnings on it (and to you, after an edit) until the apps follow them. Write new code to follow all of them. The message names a
   rule id such as `VM-2`, listed in `docs/conventions-check.md` of `LukeNeedham/ci-workflows` and in the skill. Fix the code; only a
   real exception gets `// lint:ignore RULE-ID: reason`.
-- **At the start of every session, check the launcher icon.** It is still the template's placeholder when
-  `ic_launcher_foreground.xml` (under `app/src/*/res/drawable/`) contains the path `M54,30L78,54L54,78L30,54Z`, a white diamond.
-  If it does, design the app's real icon now, from what the user says the app is about (or, if that is not clear yet, offer to and
+- **At the start of every session, check the launcher icon.** It is still the template's placeholder when its foreground
+  (`ic_launcher_foreground.xml` under `app/src/*/res/drawable/`) or its `ic_launcher_background` colour is the same as in
+  `.claude/icon-template/` (the template's own files, kept there by the sync), where the foreground is a white diamond.
+  If it is, design the app's real icon now, from what the user says the app is about (or, if that is not clear yet, offer to and
   ask what it should show): replace the foreground vector and the `ic_launcher_background` colour, keep the foreground inside the
   safe zone, and include it in the session's PR. Never draw or edit `app-icon.png`: CI renders it from the adaptive icon
   (`docs/app-icon.md` in `LukeNeedham/ci-workflows`). Say nothing about the icon when it is already the app's own.
