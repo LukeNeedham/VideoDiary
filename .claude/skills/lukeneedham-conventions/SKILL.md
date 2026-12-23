@@ -45,6 +45,9 @@ below are enough.
 - A PR that changes no Android source file (only `docs/`, `.claude/`, or Markdown outside a `src/` folder) is not built, so it has no APK and no AppHub comment from CI.
 - CI's own commits (generated screenshots, icon and README) are pushed with the owner's `GENERATED_COMMIT_TOKEN` when the app has it, and are not built again.
 - Debug mode always comes from `BuildConfig.DEBUG`.
+- **A PR that conflicts with `main` gets no CI at all** (GitHub does not run `pull_request` workflows for it), so a "green" check suite can mean nothing ran. A PR is
+  green only when `build` and `conventions` ran and passed and the PR is mergeable; a skipped placeholder check is not a pass. A red `conflicts` status
+  (`docs/pr-conflicts.md`) means: merge `main` into the branch (never rebase) and push.
 - Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>`,
   also at the top of the PR description, which CI generates; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, never the repo name) into the chat as soon as the PR is open, without waiting for the build, and not the
   APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
