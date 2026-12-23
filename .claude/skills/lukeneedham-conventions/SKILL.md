@@ -61,7 +61,7 @@ below are enough.
   (`docs/hooks-and-checks.md`).
 
 ## App icon
-- A new app has the template's placeholder icon (white diamond, `M54,30L78,54L54,78L30,54Z` in `ic_launcher_foreground.xml`). At the start of every session check for it; if it is still there, design the real icon from what the app is about (or offer to) and ship it in the session's PR.
+- A new app has the template's placeholder icon (a white diamond on blue: the same `ic_launcher_foreground.xml` and `ic_launcher_background` as the copies in `.claude/icon-template/`). At the start of every session check for it; if it is still there, design the real icon from what the app is about (or offer to) and ship it in the session's PR. A hook (`check_app_icon.py`) blocks `git push` while the placeholder is still there: design the icon, do not work around the hook.
 - `app-icon.png` at the repo root is the icon for the app hub: a 512x512 circle on a transparent background.
   **CI generates it** from the adaptive launcher icon on every PR and commits it to the PR branch when it
   differs. Never draw or edit it by hand.
