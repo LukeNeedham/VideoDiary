@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24866KCvSSAyRwNvQj",
+  "description": "The plugin `kotlin-parcelize` was applied by its id in `app/build.gradle.kts`. It is now an entry of `gradle/libs.versions.toml` (it uses the `kotlin` version, which is the one it had) and is applied with `alias(libs.plugins.kotlin.parcelize)`, with `apply false` in the root build file like the other plugins. Nothing else changes: this is a move, not an upgrade.\n\nIt is needed by the new version catalog check of the `conventions` job in `LukeNeedham/ci-workflows` (every plugin is `alias(libs.plugins.x)`), which this app would otherwise fail.",
+  "testing": [
+    "Check that the app builds and starts as before: this PR changes only how three Gradle plugins are declared.",
+    "Check that a feature that uses the plugins still works: record or open a past entry (Room uses KSP, and Parcelable state is saved and restored)."
+  ]
+}
