@@ -256,6 +256,10 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   `sealed interface Route`; each of `XPage`, `XPageContent`, `XViewModel` and `XUiState` is in its own file; never `XScreen`). The README screenshots are private
   `@Preview`s in the package `screenshot` (in `src/debug`, or `src/androidDebug` in a Kotlin Multiplatform app), each owning its mock data (a page can have several,
   or none; nothing is shared); CI renders them into `docs/screenshots/`, never by hand. The skill has the details.
+- **Split every UI into small stateless composables, each with several previews, in everything you write**, not only the page: every section of a page
+  that has a look of its own (a search box, a filter row, a card, a header) is its own `internal` stateless composable in its own file (state down, events up),
+  with several `private` previews of its different setups and mock data (empty, filled, one item, many, long text, picked, error). Hoist the state a section needs
+  into a parameter, and the page keeps the `remember` and only puts the sections together. Do this by default, without being asked.
 - **Every public or `internal` composable has a preview: when you add a composable, write its preview with it, and
   when you change one, update its preview** (the camera, a video and the like are mocked in it; a `private` helper needs none).
 - **Only an `XPage` requests a ViewModel**; `Root` holds a `RootCoordinator` (a plain class, a Koin `single`) and not a ViewModel.
