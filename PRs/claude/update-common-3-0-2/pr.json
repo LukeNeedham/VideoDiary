@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26vLjnXXUXs6oBFqUg",
+  "description": "Updates `common` from 2.4.2 to 3.0.2. 3.0.0 was classified as a major release because the constructor of `Note` (the feedback note of the debug bar, used only inside the library) changed; nothing in the app uses it, so the version is all that changes.\n\nIt brings the feedback notes fixes: a note is saved even in a main build, select mode closes the keyboard and ends after adding a component, a drag scrolls the app while select mode is on, and Back leaves select mode and hides the bubble.\n\nFixes #171\nFixes #172\nFixes #173",
+  "automerge": true,
+  "testing": [
+    "Open the Notes bubble from the debug bar and write a note: it says Saved in AppHub."
+  ]
+}
