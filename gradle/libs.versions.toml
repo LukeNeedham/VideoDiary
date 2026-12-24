@@ -1,7 +1,7 @@
 [versions]
 # The shared library (logger, crash handler, debug pages): https://github.com/LukeNeedham/ci-workflows
 # Bumped by ci-workflows, see docs/bump-common.md there
-common = "2.2.0"
+common = "2.2.1"
 agp = "8.13.2"
 kotlin = "2.2.21"
 ksp = "2.2.21-2.0.4"
