@@ -139,7 +139,7 @@ docs: `docs/using-the-library.md` there). The app has no logger of its own.
 - `Logger.w(msg, throwable)` — expected-but-notable error states.
 - `Logger.e(msg, throwable)` — unexpected errors / likely bugs.
 - `DebugKit.init(...)` is the first call in `App.onCreate`, so it runs before anything can log or crash.
-- `MainActivity` wraps `Root` in `ProvideDebugSettings` (the library's single provider of debug composition locals). Keep it wrapped, even though no debug setting is read yet, so a setting added to the library later reaches every screen with only a version bump.
+- `MainActivity` wraps `Root` in `DebugRoot` (the library's single provider of debug composition locals). Keep it wrapped, even though no debug setting is read yet, so a setting added to the library later reaches every screen with only a version bump.
   Uncaught exceptions are saved by the library (do not install another handler: crashes would be saved twice).
 - The library adds no permissions; the app still has no internet permission. Keep checking the merged
   manifest when upgrading the library.
@@ -159,7 +159,7 @@ docs: `docs/using-the-library.md` there). The app has no logger of its own.
   The library's pages draw with Material 3 and the app theme is Material 2, so they look slightly different from the rest of the app.
   The library's animation speed (Debug > SDK debug) applies to the app's animations that have an explicit duration, through
   `LocalAnimationSpeed.current.scale(ms)` (`com.lukeneedham.common.ui.LocalAnimationSpeed`, `com.lukeneedham.common.debug.scale`;
-  `ProvideDebugSettings` is in `MainActivity`): the recap share sheet settle (`RecapViewPageContent`) and the camera focus indicator
+  `DebugRoot` is in `MainActivity`): the recap share sheet settle (`RecapViewPageContent`) and the camera focus indicator
   hold and fade (`CameraInput`). Give any new animation an explicit duration and pass it through `scale`. Animations that use the default
   spring (`SingleOptionSelector`, the orientation text colour) are not affected by the setting.
   The Debug page's Storage section fakes an SD card for testing Video storage on a phone without one: "Fake SD card" (on by default in debug builds, so onboarding offers the SD card without a real card) swaps the removable
