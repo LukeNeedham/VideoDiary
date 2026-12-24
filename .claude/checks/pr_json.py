@@ -39,10 +39,17 @@ def path_of(branch):
     return f"PRs/{branch}/pr.json"
 
 
+def feedback_dir_of(branch):
+    return f"PRs/{branch}/feedback/"
+
+
 def foreign_files(changed, branch):
-    """The paths of [changed] (the files a PR adds, changes, renames or deletes) under `PRs/` that are not the PR's own `PRs/<branch>/pr.json`.
-    A PR has exactly one such file, named after its branch: a second one is the description of another PR, which a merge of branches leaves."""
-    return sorted({path for path in changed if path.startswith("PRs/") and path != path_of(branch)})
+    """The paths of [changed] (the files a PR adds, changes, renames or deletes) under `PRs/` that are not the PR's own `PRs/<branch>/pr.json`
+    or a file of a feedback item of its own branch (`PRs/<branch>/feedback/<noteId>/`, which AppHub commits and the PR deletes: docs/feedback-notes.md).
+    A PR has exactly one description file, named after its branch: a second one is the description of another PR, which a merge of branches leaves."""
+    own = path_of(branch)
+    feedback = feedback_dir_of(branch)
+    return sorted({path for path in changed if path.startswith("PRs/") and path != own and not path.startswith(feedback)})
 
 
 def foreign_problem(changed, branch):
