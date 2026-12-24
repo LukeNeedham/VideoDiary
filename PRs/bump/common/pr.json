@@ -1,5 +1,5 @@
 {
   "type": "ci",
   "automerge": true,
-  "description": "Bumps `common` to 2.2.0 (it was 2.1.0 when this was opened), a non-breaking update: it has the same major version (see [bump-common.md](https://github.com/LukeNeedham/ci-workflows/blob/main/docs/bump-common.md)).\n\nOpened by ci-workflows' `bump_common.yml` and merged by the `automerge` job once every job has passed. A failed job leaves it open for you."
+  "description": "Bumps `common` to 2.2.1 (it was 2.2.0 when this was opened), a non-breaking update: it has the same major version (see [bump-common.md](https://github.com/LukeNeedham/ci-workflows/blob/main/docs/bump-common.md)).\n\nOpened by ci-workflows' `bump_common.yml` and merged by the `automerge` job once every job has passed. A failed job leaves it open for you."
 }
