@@ -17,9 +17,8 @@ TYPES = {
     "llm": ("session", "description", "testing"),
     "ci": ("description",),                # a PR of CI itself (the sync of the apps, the bump of `common`): no session
 }
-# A PR of CI itself, or one of an LLM, may say `"automerge": true`: the `automerge` job of the PR workflows then merges it once every
-# job has passed (scripts/automerge.py). An LLM may only when the change is nothing but a bump of `common` (the update-apps-common skill)
-AUTOMERGE_TYPES = ("ci", "llm")
+# A PR of any type may say `"automerge": true`: the `automerge` job of the PR workflows then merges it once every job has passed
+# (scripts/automerge.py). Nothing but the field decides: not the type, the branch or the title
 
 
 GENERATED_LINE = re.compile(r"^[ \t_*>]*(?:🤖\s*)?Generated (?:with|by)\s+\[?Claude Code\]?(?:\([^)]*\))?[ \t_*.]*$", re.IGNORECASE)
@@ -105,8 +104,6 @@ def parse_file(text, branch):
     automerge = data.get("automerge", False)
     if not isinstance(automerge, bool):
         return None, f"The `automerge` of `{path}` must be true or false."
-    if automerge and kind not in AUTOMERGE_TYPES:
-        return None, f"`{path}` has `automerge`, which only a PR of type {' or '.join(f'`{t}`' for t in AUTOMERGE_TYPES)} may have."
     description = strip_generated_line(data["description"])
     if not description:
         return None, f"`{path}` has a `description` with nothing in it but the \"Generated with Claude Code\" line, which is never shown."
