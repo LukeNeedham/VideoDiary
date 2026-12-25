@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23EiBu2uLzQcY52mgR",
+  "description": "Updates `common` from 3.1.1 to 4.0.0. 4.0.0 is a major release because the library now hides its internals (`explicitApi()`): the feedback note models, the log, crash and debug-settings models and their accessors became `internal`, so that their shape can change later without breaking the apps. Nothing in this app uses any of them (searched `Note*`, `LogEntry`, `CrashEntry`, `DebugSettings`, `AppliedDebugSettings`, `LocalDebugSettings`, `Logger.entries/clear`, `DebugKit.crashes/clearCrashes/settings`), so the version is all that changes.\n\nIt brings the notes of the debug build: the device of the tester (screen, density, font scale, theme, language, device model) is in every note, and the images of a note are smaller and have descriptive titles.\n\nFixes #182",
+  "automerge": true,
+  "testing": [
+    "Open the app and check that it starts and works as before.",
+    "In a debug build, open the Notes bubble from the debug bar and write a note on a component: it says Saved in AppHub."
+  ]
+}
