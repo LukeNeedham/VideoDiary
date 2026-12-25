@@ -14,6 +14,8 @@ Rules:
     no-inline-plugin       a plugin of a build file's `plugins {}` block that is not `alias(libs.plugins.x)`: `id("...")`,
                            `kotlin("...")`. Backticked built-ins (`maven-publish`) and `settings.gradle.kts` are not looked at
     no-version-constant    a version in a `val` at the top of a build file (`val koinVersion = "4.0.0"`), or in a `buildSrc`
+    no-preview-accessor    `compose.components.uiToolingPreview` in a build file: that accessor is the deprecated JetBrains `@Preview`, which the
+                           render of the previews in CI does not find. The dependency is `libs.compose.ui.tooling.preview` (docs/previews.md)
 """
 
 import os
@@ -33,6 +35,8 @@ COORDINATES = re.compile(rf'(?m)\b{CONFIGURATIONS}\(\s*"([^"$]*:[^"]*)"')
 PLUGINS_BLOCK = re.compile(r"(?m)^plugins\s*\{")
 PLUGIN_LINE = re.compile(r'^\s*(id|kotlin)\(\s*"([^"]+)"\s*\)')
 VERSION_CONSTANT = re.compile(r'(?m)^(?:const\s+)?val\s+(\w+)\s*=\s*"\d+(?:\.\d+)+[^"]*"\s*$')
+# The Compose plugin's accessor for the JetBrains `@Preview` artifact (`components-ui-tooling-preview`), not for the androidx one
+PREVIEW_ACCESSOR = re.compile(r"\bcompose\.components\.uiToolingPreview\b")
 BUILDSRC_VERSION = re.compile(r'"[\w.\-]+:[\w.\-]+:[\w.\-+]+"|\bval\s+\w*[vV]ersion\w*\s*=\s*"')
 
 
@@ -127,6 +131,12 @@ def build_file_problems(root, violation):
                 if plugin:
                     found.append(violation(relative, line_of(text, start) + offset, "no-inline-plugin",
                                            f'the plugin `{plugin.group(2)}` is applied by its id: declare it under [plugins] of the catalog and write `alias(libs.plugins.x)`'))
+        uncommented = re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), text)
+        for match in PREVIEW_ACCESSOR.finditer(uncommented):
+            found.append(violation(relative, line_of(text, match.start()), "no-preview-accessor",
+                                   "`compose.components.uiToolingPreview` is the deprecated JetBrains `@Preview`, which CI does not render: use "
+                                   "`implementation(libs.compose.ui.tooling.preview)` (`org.jetbrains.compose.ui:ui-tooling-preview` in the catalog), "
+                                   "and import `androidx.compose.ui.tooling.preview.Preview` (docs/previews.md#the-preview-annotation)"))
         for match in VERSION_CONSTANT.finditer(text):
             found.append(violation(relative, line_of(text, match.start()), "no-version-constant",
                                    f"`val {match.group(1)}` is a version in a build file: it belongs under [versions] of the catalog"))

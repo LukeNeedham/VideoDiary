@@ -24,10 +24,12 @@ for a whole app, `check(root, only=file)` for one file. The CI job (scripts/chec
 - preview-naming    a `@Preview` is `private fun Preview()` (`PreviewEmpty`... for more); in the `screenshot` package `private fun XScreenshot()`
 - preview-app-theme  a `@Preview` is wrapped in `AppTheme`, or calls a `private` helper of its file that is
 - no-material-theme  `MaterialTheme` is never read: `AppTheme.current`
+- preview-import    `@Preview` is imported from `androidx.compose.ui.tooling.preview.Preview`, never the deprecated
+                     `org.jetbrains.compose.ui.tooling.preview` (CI's render of the previews does not find those)
 
 Any violation, of these rules and of the structure rules alike, is exempted the same way: `// lint:ignore RULE: reason` on its line or
 above it, or above the function for a clock read or a random (checks/ignores.py).
-Tests are checked for `no-android-view-model`, `koin-view-model` and `acronym-naming` only.
+Tests are checked for `no-android-view-model`, `koin-view-model`, `preview-import` and `acronym-naming` only.
 """
 
 import os
@@ -500,10 +502,23 @@ def view_model_rule(relative, clean):
             for match in PLAIN_VIEW_MODEL.finditer(clean)]
 
 
+# The deprecated JetBrains `@Preview`: a different annotation class from androidx's, which the render of every preview in CI
+# (AllPreviewsTest, docs/previews.md) looks for, so a preview that uses it is never rendered or compared with main
+OLD_PREVIEW_IMPORT = re.compile(r"\bimport\s+org\.jetbrains\.compose\.ui\.tooling\.preview\b[\w.*]*")
+
+
+def preview_import_rule(relative, clean):
+    return [Violation(relative, line_of(clean, match.start()), "preview-import",
+                      "import `androidx.compose.ui.tooling.preview.Preview` (from the `ui-tooling-preview` dependency, also in `commonMain`), "
+                      "never `org.jetbrains.compose.ui.tooling.preview`: that one is deprecated and CI does not find its previews, "
+                      "so they are never rendered or compared with `main`")
+            for match in OLD_PREVIEW_IMPORT.finditer(clean)]
+
+
 # The rules of this module, by name (the structure rules have ids, see checks/structure/): what a `lint:ignore` may name besides them
 RULES = ("koin-required", "koin-modules-file", "module-in-object", "koin-wiring-only", "koin-qualifier", "koin-start", "no-android-view-model",
          "koin-view-model", "clock-in-composable", "unseeded-random-in-preview", "preview-naming", "preview-app-theme", "no-material-theme",
-         "acronym-naming")
+         "preview-import", "acronym-naming")
 
 
 def structure_rules(root, only=None):
@@ -539,6 +554,7 @@ def check(root, only=None, structure=True):
             part.append(Violation(relative, line_of(clean, match.start()), "no-android-view-model",
                                   "`AndroidViewModel` is banned: extend `ViewModel` and take the dependencies as constructor parameters"))
         part += view_model_rule(relative, clean)
+        part += preview_import_rule(relative, clean)
         part += acronym_rule(relative, clean)
         if not is_test(relative):
             part += clock_and_random_rules(relative, clean)

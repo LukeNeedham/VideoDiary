@@ -220,6 +220,7 @@ below are enough.
   updated); the camera, a video and the like are mocked in it. Exempt: a composable that returns a value, `Root`,
   `AppNavigation`, `Router` and `AppTheme`; one that draws nothing takes a `lint:ignore PRV-7` and a reason; a `private`
   helper needs none. With several previews in a file, one `private` helper of the file may wrap the content in `AppTheme` and each preview call it, instead of repeating the wrapper (not in the `screenshot` package: each screenshot wraps `AppTheme` itself).
+- **`@Preview` is `androidx.compose.ui.tooling.preview.Preview`**, in `commonMain` and on every target, from the catalog entry `libs.compose.ui.tooling.preview` (`org.jetbrains.compose.ui:ui-tooling-preview`), never the deprecated `org.jetbrains.compose.ui.tooling.preview.Preview` nor the `compose.components.uiToolingPreview` accessor that gives it: CI renders only the androidx annotation, so a preview with the old one is never rendered or compared with `main`. The `preview-import` and `no-preview-accessor` rules fail the PR on the import and on the accessor, and the build fails when the previews rendered are not the `@Preview` functions of the source (`docs/previews.md`).
 - **Previews:** a preview is a `private fun Preview()` in the file of its composable; with several in a file, the main
   one is `Preview` and the others `Preview` plus a differentiator (`PreviewEmpty`, `PreviewLoading`). (The `screenshot`
   package is the exception: `XScreenshot`, unique across the package.)
