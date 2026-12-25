@@ -51,7 +51,7 @@ below are enough.
   (`docs/pr-conflicts.md`) means: merge `main` into the branch (never rebase) and push.
 - Open a PR for completed work. Paste the PR's **AppHub link** (`https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>`,
   also at the top of the PR description, which CI generates; `<id>` is the app's AppHub id, written in the managed block of its `CLAUDE.md`, never the repo name) into the chat as soon as the PR is open, without waiting for the build, and not the
-  APK download link. Always write it as its own line, never inside a sentence, as a markdown link that starts with
+  APK download link. **Never guess the PR number**: look up the open PR of the branch (`gh api "repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=open"`) and take the number from it, or copy the link from its description, even when you only pushed to a PR that already existed. Always write it as its own line, never inside a sentence, as a markdown link that starts with
   the 📦 emoji: `📦 [Open in AppHub](https://www.lukeneedham.com/applink/apphub/pr/<id>/<number>)`. CI puts the same line at the very top of the PR description (generated from `PRs/<branch>/pr.json`,
   `docs/pr-description.md`): **never write or edit the PR description by hand**, it is overwritten on every push and build. Commit
   `PRs/<branch>/pr.json` (`session` link, `description` and `testing`: a list of steps, without numbers, for a manual tester, assuming the updated app is installed; when the change changes, edit only the steps that changed and keep the others word for word, because AppHub remembers a tick by the step's exact text) instead.
