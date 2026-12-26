@@ -252,6 +252,8 @@ below are enough.
   descriptions: capital first letter, no final full stop, only letters, digits, spaces and `- , ( ) '`.
 - **`PRs/<branch>/pr.json` `"demos"`**: the full `package.Class#method` of the tests to record, at most 5: the new tests **and the existing ones whose screens you changed, even if the test code did not**. Rule `UIT-21` warns when one is missing.
 - **The tests run against the real network**: test accounts and public data only, least-privilege tokens, nothing private on screen (the videos on the `demos` branch are public), no secret in `typeText`. A flow that writes data uses a fake.
+- **Adopting it can fail at `:app:processDebugAndroidTestManifest`** with `Could not resolve androidx.xyz:abc:{strictly 1.1.0}`: the test classpath is pinned to the versions of the app's own, and a test library needs a newer one. Add that dependency, at the version it asks for, to the app's own
+  `androidMain` dependencies (through the version catalog), and say so in the PR; `docs/ui-tests.md` has the steps.
 - The rules are `UIT-1`..`UIT-24`, listed in `docs/conventions-check.md`; a real exception gets `// lint:ignore UIT-n: reason` (`ExternalTags` for a system dialog needs `UIT-15`).
 
 ## Shared library (`com.lukeneedham:common`)
