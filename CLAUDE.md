@@ -270,6 +270,10 @@ See [docs/Release.md](docs/Release.md) for the full F-Droid release checklist (c
   the PR, the others show as warnings on it (and to you, after an edit) until the apps follow them. Write new code to follow all of them. The message names a
   rule id such as `VM-2`, listed in `docs/conventions-check.md` of `LukeNeedham/ci-workflows` and in the skill. Fix the code; only a
   real exception gets `// lint:ignore RULE-ID: reason`.
+- **Write UI tests for every new feature, and list the ones to record in `PRs/<branch>/pr.json` `demos`.** A feature that changes what the user sees gets a flow test
+  (`XFlowTest`, `UiTestRule` and the DSL of `common-uitest`, no Compose or Espresso imports), `XPageTags` objects whose tags have descriptions (they are the captions of the demo video), and
+  `XFlowRoutines` (`Routine`, run with `perform(...)`) for shared setup. `demos` lists the full `package.Class#method` names (at most 5) of the tests to record as videos on the PR: the new ones, **and the existing ones whose screens you changed,
+  even when the test code did not change**. Do not add UI tests to code that already exists unless asked. Only an app that has UI tests runs the emulator job; the rules are `UIT-*` in `docs/ui-tests.md` of `LukeNeedham/ci-workflows` and in the skill.
 - **At the start of every session, check the launcher icon.** It is still the template's placeholder when its foreground
   (`ic_launcher_foreground.xml` under `app/src/*/res/drawable/`) or its `ic_launcher_background` colour is the same as in
   `.claude/icon-template/` (the template's own files, kept there by the sync), where the foreground is a white diamond.

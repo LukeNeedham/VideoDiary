@@ -237,6 +237,23 @@ below are enough.
 - **Deep links** are always `https://www.lukeneedham.com/applink/<app>/<path>` (`<app>` is the AppHub id), an `autoVerify` `VIEW` filter with `pathPrefix="/applink/<app>/"`, and the app listed in `assetlinks.json` of the `PersonalWebsite` repo; never a custom scheme, except a redirect URI that a third party owns (`docs/app-conventions.md#deep-links`).
 - **Release builds are minified** (`isMinifyEnabled = true`, `isShrinkResources = true`) with keep rules.
 
+## UI tests and demo videos (`docs/ui-tests.md`)
+- **A new feature gets UI tests, and its PR lists the ones to record.** Do not add tests to code that exists unless asked. An app with no UI tests has no emulator job and no `UIT-*` rule.
+- **Tags** (`common`): next to each page or sheet, in `commonMain`, an `object XPageTags : TagGroup()` (`XSheetTags`; unique names) with `val favouriteButton by tag("Favourite button")` (a static tag; the description is the caption of the video, at most 40 characters)
+  and `val flagCard by tag { name -> "$name flag card" }` (a dynamic tag for repeated items, which must use `name`). The composable (only `XPageContent`/`XSheetContent`) uses `Modifier.testTag(XPageTags.favouriteButton)`, the `common` overload, never a string, and calls a dynamic tag with the
+  item's id (`flagCard(flag.code, flag.name)`). Put the tag on the node that has the click and the text.
+- **A test never calls a dynamic tag**: the specific items it needs are made once in `XPageItems`/`XSheetItems` objects of the instrumented source set (one file each, `val franceCard = FlagListPageTags.flagCard("fr", label = "France")`), shared by every flow. Tests read fixed tags from `XPageTags` and items from `XPageItems`.
+- **Flow tests** are in `src/androidInstrumentedTest/kotlin/<package>/uitest/flows/XFlowTest.kt`, one class per file, with `@get:Rule val ui = UiTestRule(MainActivity::class)` and nothing else; each `@Test fun addFlagToFavourites() = ui.scenario { ... }`
+  (a name for what it checks, never `test…`, unique in the app, at most 25 lines). Dependency: `androidTestImplementation(libs.common.uitest)`, `common-uitest` shares `version.ref = "common"`.
+- **Only DSL calls**: `tap`, `longPress`, `typeText`, `clearText`, `scrollTo(item, inside = list)`, `swipe`, `goBack`, `see(tag)`, `see(tag, text = "...")`, `seeNot`, `note("Text")`, `perform(XFlowRoutines.value)`, and `system.network/fontSize/theme/orientation(...)` (scenario only). Never
+  imports from `androidx.compose.ui.test`, Espresso or UiAutomator, no sleeps, no `if`/`for`/`when`, no `@Ignore`/`@Before`, no strings or matchers instead of tags. Actions wait for their node (10 s), so there is nothing to wait for by hand.
+- **Routines** (`XFlowRoutines` objects in `uitest/routines`, named for what they do: `val openFlagList = Routine { ... }`, run with `perform(XFlowRoutines.openFlagList)`, at most 8 actions, no `demo`, no `system`) for setup that several tests share.
+- **Demos**: `demo("Title") { ... }` in a scenario is what is recorded (several in a row allowed, never nested, titles unique and at most 60 characters). At most 10 actions, at least one that changes something (`tap`, `typeText`, …), **ending with a `see`**. Captions come from the tag
+  descriptions: capital first letter, no final full stop, only letters, digits, spaces and `- , ( ) '`.
+- **`PRs/<branch>/pr.json` `"demos"`**: the full `package.Class#method` of the tests to record, at most 5: the new tests **and the existing ones whose screens you changed, even if the test code did not**. Rule `UIT-21` warns when one is missing.
+- **The tests run against the real network**: test accounts and public data only, least-privilege tokens, nothing private on screen (the videos on the `demos` branch are public), no secret in `typeText`. A flow that writes data uses a fake.
+- The rules are `UIT-1`..`UIT-24`, listed in `docs/conventions-check.md`; a real exception gets `// lint:ignore UIT-n: reason` (`ExternalTags` for a system dialog needs `UIT-15`).
+
 ## Shared library (`com.lukeneedham:common`)
 - Every app uses it, Compose or not. Repository `https://lukeneedham.github.io/ci-workflows/maven` (group
   `com.lukeneedham` only); the version is the `common` entry of `libs.versions.toml` and nowhere else (the dependency is
