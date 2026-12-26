@@ -29,7 +29,9 @@ for a whole app, `check(root, only=file)` for one file. The CI job (scripts/chec
 
 Any violation, of these rules and of the structure rules alike, is exempted the same way: `// lint:ignore RULE: reason` on its line or
 above it, or above the function for a clock read or a random (checks/ignores.py).
-Tests are checked for `no-android-view-model`, `koin-view-model`, `preview-import` and `acronym-naming` only.
+Tests are checked for `no-android-view-model`, `koin-view-model`, `preview-import` and `acronym-naming` only, and the instrumented
+source set (`src/androidInstrumentedTest/`, `src/androidTest/`) also for the UI test rules UIT-* (checks/structure/uitests/, docs/ui-tests.md),
+which are inert in an app that has no UI tests.
 """
 
 import os
@@ -521,21 +523,34 @@ RULES = ("koin-required", "koin-modules-file", "module-in-object", "koin-wiring-
          "preview-import", "acronym-naming")
 
 
-def structure_rules(root, only=None):
+def structure_rules(root, only=None, changed_files=None):
     """The rules of checks/structure/ (pages, ViewModels, UiStates, sheets, previews, top-level functions, the screenshot package), as
     Violations of this module. They pair the files of the app, so the whole app is read; with [only] just the violations in that file
     are returned, before the `lint:ignore` comments (without_ignored). In a hook (with [only]) a failure of theirs lets the edit through: a hook is never the reason Claude cannot work."""
     from . import structure
     from .structure.severity import severity
     try:
-        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule), v.anchor) for v in structure.check(root, only)]
+        return [Violation(Path(v.path), v.line, v.rule, v.message, severity(v.rule), v.anchor) for v in structure.check(root, only, changed_files)]
     except Exception:
         if only:
             return []
         raise
 
 
-def check(root, only=None, structure=True):
+def pr_demo_rules(root):
+    """UIT-7 and UIT-20: the `demos` of every `PRs/**/pr.json` that has them, looked up in the tests of the app (checks/pr_json.py)."""
+    from .pr_json import demos_problem
+    from .structure.severity import severity
+    found = []
+    for path in sorted(Path(root).glob("PRs/**/pr.json")):
+        wrong = demos_problem(path.read_text(errors="replace"), root)
+        if wrong:
+            rule = re.search(r"\[(UIT-\d+)\]", wrong).group(1)
+            found.append(Violation(path.relative_to(root), 1, rule, wrong.replace(f"[{rule}] ", ""), severity(rule)))
+    return found
+
+
+def check(root, only=None, structure=True, changed_files=None):
     """Every violation of the app at [root], as Violations with paths relative to it. With [only], a file of it, just the
     rules that need nothing else of the app (not `koin-required`). The structure rules of checks/structure/ are part of it unless
     [structure] is False (the tests of the rules above, which check small apps that are no apps)."""
@@ -563,7 +578,9 @@ def check(root, only=None, structure=True):
             part += koin_rules(relative, clean)
         found += part
     if structure:
-        found += structure_rules(root, only)
+        found += structure_rules(root, only, changed_files)
+    if not only and structure:
+        found += pr_demo_rules(root)
     if not only:
         from checks import catalog  # the Gradle files of the app, not its Kotlin: docs/conventions-check.md
         found += catalog.check(root, Violation)

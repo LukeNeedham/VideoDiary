@@ -93,8 +93,8 @@ class Context:
 
 def checks():
     """The modules with rules, each with a `RULES` dict (id -> what it demands) and a `check(ctx)` that adds violations."""
-    from . import pages, previews, screenshots, sheets, toplevel, viewmodels
-    return [toplevel, pages, sheets, viewmodels, previews, screenshots]
+    from . import pages, previews, screenshots, sheets, toplevel, uitests, viewmodels
+    return [toplevel, pages, sheets, viewmodels, previews, screenshots, uitests]
 
 
 def all_rules():

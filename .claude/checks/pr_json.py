@@ -77,9 +77,22 @@ def parse_testing(value, path):
     return steps, None
 
 
-def parse_file(text, branch):
+def demos_problem(text, root=None):
+    """What is wrong with the `demos` of the pr.json [text] (UIT-7, UIT-20), or None: no `demos`, or a good list. With the [root] of
+    the app, every entry is also looked up in its instrumented sources. Text that is no JSON object is the business of parse_file."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or "demos" not in data:
+        return None
+    from checks.structure.uitests import pr_demos
+    return pr_demos.problem(data["demos"], root)
+
+
+def parse_file(text, branch, root=None):
     """The content of the file as a dict (`type`, `description`, and `session` for the types that have one), or the problem as a
-    string, when [text] (None if the file is missing) is no good."""
+    string, when [text] (None if the file is missing) is no good. With the [root] of the app, the `demos` are looked up in its tests."""
     path = path_of(branch)
     if text is None:
         return None, f"`{path}` is missing. Add it to this branch with the fields of its type (`session`, `description` and, for an LLM, `testing`)."
@@ -108,6 +121,11 @@ def parse_file(text, branch):
     if not description:
         return None, f"`{path}` has a `description` with nothing in it but the \"Generated with Claude Code\" line, which is never shown."
     result = {"type": kind, "description": description, "automerge": automerge}
+    if "demos" in data:
+        wrong = demos_problem(text, root)
+        if wrong:
+            return None, f"The `demos` of `{path}`: {wrong} Each entry is the full name of a UI test that has a `demo(\"...\") {{ }}`, once, five at most (docs/ui-tests.md)."
+        result["demos"] = list(data["demos"])
     if "testing" in TYPES[kind]:
         steps, wrong = parse_testing(data.get("testing"), path)
         if wrong:
@@ -167,7 +185,7 @@ def check(event, project):
     if not branch or (name == "Stop" and not has_commits(project)):
         return None
     path = Path(project) / path_of(branch)
-    _, wrong = parse_file(path.read_text() if path.is_file() else None, branch)
+    _, wrong = parse_file(path.read_text() if path.is_file() else None, branch, project)
     if not wrong:
         foreign = foreign_problem(changed_pr_files(project), branch)
         return f"{foreign}. CI fails the PR for it (docs/pr-description.md of LukeNeedham/ci-workflows)." if foreign else None
