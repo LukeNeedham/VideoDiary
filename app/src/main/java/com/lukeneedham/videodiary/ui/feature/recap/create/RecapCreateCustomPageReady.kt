@@ -127,6 +127,7 @@ fun RecapCreateCustomPageReady(
                             singleLine = true,
                             colors = TextFieldDefaults.textFieldColors(
                                 textColor = Color.White,
+                                placeholderColor = Color.White.copy(alpha = 0.4f),
                                 backgroundColor = AppSurfaceVariant,
                                 cursorColor = AccentHighlight,
                                 focusedIndicatorColor = Color.Transparent,
