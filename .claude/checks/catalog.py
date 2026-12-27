@@ -31,7 +31,8 @@ CONFIGURATIONS = (
     r"(?:implementation|api|compileOnly|runtimeOnly|testImplementation|testRuntimeOnly|androidTestImplementation|debugImplementation|"
     r"releaseImplementation|ksp\w*|kapt\w*|annotationProcessor|coreLibraryDesugaring|classpath|add\(\s*\"\w+\")"
 )
-COORDINATES = re.compile(rf'(?m)\b{CONFIGURATIONS}\(\s*"([^"$]*:[^"]*)"')
+# `implementation("g:a:1")`, and the same inside `platform(...)` / `enforcedPlatform(...)`: a BOM given as a string is as inline as any other
+COORDINATES = re.compile(rf'(?m)\b{CONFIGURATIONS}\(\s*(?:(?:enforcedPlatform|platform)\(\s*)?"([^"$]*:[^"]*)"')
 PLUGINS_BLOCK = re.compile(r"(?m)^plugins\s*\{")
 PLUGIN_LINE = re.compile(r'^\s*(id|kotlin)\(\s*"([^"]+)"\s*\)')
 VERSION_CONSTANT = re.compile(r'(?m)^(?:const\s+)?val\s+(\w+)\s*=\s*"\d+(?:\.\d+)+[^"]*"\s*$')
