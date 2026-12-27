@@ -48,12 +48,21 @@ def unchanged(project):
     return found
 
 
+FIX = {
+    "foreground": "replace the foreground vector (`ic_launcher_foreground.xml`), keeping it inside the safe zone",
+    "background": "replace the `ic_launcher_background` colour",
+}
+
+
 def message(found):
+    """Names only the parts that are still the template's, and asks for the minimal fix: a part that already passes is left alone."""
     names = " and ".join(found)
-    return (f"The launcher icon's {names} is still the template's (the same as in `{TEMPLATE_DIR}/`, a white diamond on blue). Design the app's real icon "
-            "before pushing: replace the foreground vector (`ic_launcher_foreground.xml`) and the `ic_launcher_background` colour, keep the foreground "
-            "inside the safe zone, from what the app is about, or ask the user what it should show if that is not clear. Never draw or edit "
-            "`app-icon.png`: CI renders it (docs/app-icon.md of LukeNeedham/ci-workflows)")
+    parts = [FIX[name] for name in found]
+    left = [name for name in FIX if name not in found]
+    only = f" Change only that: the {left[0]} already passes, so leave it as it is." if left else ""
+    return (f"The launcher icon's {names} is still the template's (the same as in `{TEMPLATE_DIR}/`, a white diamond on blue). Before pushing, "
+            f"{' and '.join(parts)}, from what the app is about, or ask the user what it should show if that is not clear.{only} "
+            "Never draw or edit `app-icon.png`: CI renders it (docs/app-icon.md of LukeNeedham/ci-workflows)")
 
 
 def check(event, project):
