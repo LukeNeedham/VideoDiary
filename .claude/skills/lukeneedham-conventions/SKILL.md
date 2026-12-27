@@ -275,5 +275,7 @@ below are enough.
   and an update receiver (tried in Bar and Android-Dock: the system undoes every write). The cause is that an app installed from a file is "restricted" on Android 13+; an app
   installed through a `PackageInstaller` session (AppHub, an app store, `adb install`) keeps its accessibility service on across updates. So: no receiver, no adb grant, no retries,
   no "missing permission" warning. Update through AppHub, and say so in the app's `readme.yml`. Details: `docs/accessibility.md`.
+- **Pre-releases of the library**: a ci-workflows PR that changes `common/` gets a pre-release (`4.2.0-pr42.3`, in the same Maven repository) and a draft PR in the guinea-pig app, which builds it (`docs/library-prereleases.md`). A `common` version with a `-pr<N>.<build>` suffix is only ever on a branch `common-preview/pr-<N>` of that draft, never merged:
+  the job `android / common-version` fails a PR to the default branch that has one, and the default-branch build and the release refuse it. A PR whose `pr.json` says `"libraryPreview": true` is that draft: never merged, and shown specially in AppHub. Never set a pre-release by hand, and never touch the branches `common-preview/*` unless asked to fix the draft.
 - "Update all consuming apps" means every app in `apps.json` of `ci-workflows`: bump `common` in each, one PR per
   app.

@@ -18,7 +18,9 @@ TYPES = {
     "ci": ("description",),                # a PR of CI itself (the sync of the apps, the bump of `common`): no session
 }
 # A PR of any type may say `"automerge": true`: the `automerge` job of the PR workflows then merges it once every job has passed
-# (scripts/automerge.py). Nothing but the field decides: not the type, the branch or the title
+# (scripts/automerge.py). Nothing but the field decides: not the type, the branch or the title.
+# `"libraryPreview": true` marks the draft PR of the guinea-pig app that tries a pre-release of the library (docs/library-prereleases.md): it is
+# never merged (`automerge` must not be true, the job `common-version` fails it, scripts/automerge.py skips it) and AppHub shows it in a special way
 
 
 GENERATED_LINE = re.compile(r"^[ \t_*>]*(?:🤖\s*)?Generated (?:with|by)\s+\[?Claude Code\]?(?:\([^)]*\))?[ \t_*.]*$", re.IGNORECASE)
@@ -117,10 +119,17 @@ def parse_file(text, branch, root=None):
     automerge = data.get("automerge", False)
     if not isinstance(automerge, bool):
         return None, f"The `automerge` of `{path}` must be true or false."
+    library_preview = data.get("libraryPreview", False)
+    if not isinstance(library_preview, bool):
+        return None, f"The `libraryPreview` of `{path}` must be true or false."
+    if library_preview and automerge:
+        return None, f"`{path}` says both `libraryPreview` and `automerge`: a PR that tries a pre-release of the library is never merged."
     description = strip_generated_line(data["description"])
     if not description:
         return None, f"`{path}` has a `description` with nothing in it but the \"Generated with Claude Code\" line, which is never shown."
     result = {"type": kind, "description": description, "automerge": automerge}
+    if library_preview:
+        result["libraryPreview"] = True
     if "demos" in data:
         wrong = demos_problem(text, root)
         if wrong:
