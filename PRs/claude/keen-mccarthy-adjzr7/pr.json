@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23oxRmEySADQq5uezp",
+  "description": "Removes the Material 2 `MaterialTheme` wrapper and the inline `darkColors(...)` mapping from `AppTheme`. What the wrapper supplied besides colours is now provided from the app theme: `LocalContentColor`, `LocalTextStyle`, `LocalIndication` (ripple) and `LocalTextSelectionColors`. The bottom sheet layouts now get their content colour from `SheetDefaults`, the overflow menu paints its surface from the theme, and the recap name field sets its placeholder colour explicitly. Removes the wishlist item.",
+  "testing": [
+    "Open the calendar and check that text, icons and the loading spinner look the same as before",
+    "Tap a day with a video, open the three-dot menu and check the menu is dark with white text and icons",
+    "Open the recap share sheet and the hub switcher sheet and check their text is white on the dark sheet",
+    "Create a custom recap and check the name field looks the same, including the grey placeholder",
+    "Tap buttons and list items and check the ripple still shows",
+    "Long-press text in the name field and check the selection handles and highlight use the accent colour"
+  ]
+}

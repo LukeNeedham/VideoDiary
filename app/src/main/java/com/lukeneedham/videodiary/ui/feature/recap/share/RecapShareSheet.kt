@@ -45,6 +45,7 @@ fun RecapShareSheet(
     ModalBottomSheetLayout(
         sheetState = sheetState,
         sheetBackgroundColor = SheetDefaults.containerColor,
+        sheetContentColor = SheetDefaults.contentColor,
         sheetShape = SheetDefaults.shape,
         scrimColor = SheetDefaults.scrimColor,
         modifier = modifier,

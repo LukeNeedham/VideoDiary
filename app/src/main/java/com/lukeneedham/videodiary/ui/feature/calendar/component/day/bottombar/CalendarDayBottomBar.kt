@@ -1,6 +1,7 @@
 package com.lukeneedham.videodiary.ui.feature.calendar.component.day.bottombar
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,6 +114,8 @@ fun CalendarDayBottomBar(
                     DropdownMenu(
                         expanded = isOverflowMenuOpen,
                         onDismissRequest = { isOverflowMenuOpen = false },
+                        // Material 2's menu surface has no colour parameter: paint it from the theme.
+                        modifier = Modifier.background(AppTheme.current.colors.card),
                     ) {
                         if (isEditable) {
                             OverflowMenuItem(
