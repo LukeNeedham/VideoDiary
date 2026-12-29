@@ -265,7 +265,7 @@ below are enough.
   The debug page's AppHub button needs nothing from the app: the sync writes the app's AppHub id as the asset `apphub-id.txt`.
 - Use `Logger.d/i/w/e`, never `Log` or `println`, and log caught failures instead of swallowing them.
 - The debug pages are optional. An app that shows them wraps the UI in
-  `DebugRoot(theme = AppTheme.current.toDebugTheme())` once at the root, inside `AppTheme` (it also shows, in a debug build only, the PR's branch and a button that opens it in AppHub on every page: never rely on its size or place; the library uses no Material:
+  `DebugRoot(theme = AppTheme.current.toDebugTheme())` once at the root, inside `AppTheme` (it also shows, in a debug build only, the PR (or "main") and a button that opens it (or the app) in AppHub on every page: never rely on its size or place; the library uses no Material:
   the app maps `AppTheme` to a `DebugTheme` in one function), adds `DebugPage`, `LogsPage` and `CrashesPage` to
   navigation (an app with network calls also adds `NetworkPage`, passes `onOpenNetwork` to `DebugPage` and adds
   `NetworkLogInterceptor()` to its OkHttp client or Ktor OkHttp `engine { }`), and puts a `DebugButton` on a settings page (never a floating button). The library's `DebugPage` shows
